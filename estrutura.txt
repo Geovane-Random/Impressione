@@ -1,4 +1,8 @@
 Impressione/
 ├── build.py            # Script híbrido inteligente (detecta S.O. e compila)
-├── requirements.txt    # Todas as dependências centralizadas
-└── app.py              # O código unificado (Cliente + Servidor na mesma UI)
+├── requirements.txt    # Dependências do Python centralizadas
+├── app.py              # Código unificado (GUI PySide6 + Servidor Flask + LocalSend Protocol)
+├── README.md           # Documentação completa do projeto
+├── AGENTS.md           # Diretrizes para agentes de IA e plano de migração para Flutter
+├── .aiignore           # Padrões de exclusão de contexto para IA
+└── .gitignore          # Padrões de exclusão para o Git

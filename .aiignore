@@ -1,0 +1,66 @@
+# ==============================================================================
+# .aiignore - Impressione (Arquivos e Diretórios Ignorados por Agentes de IA)
+# ==============================================================================
+
+# Controle de Versão
+.git/
+.gitignore
+
+# Compilação e Distribuição Python
+dist/
+build/
+*.spec
+*.exe
+*.manifest
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# Ambientes Virtuais Python
+.env
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Fila e Arquivos Temporários de Impressão
+temp_print/
+*.tmp
+*.temp
+impressione-tls-*/
+*.pem
+*.key
+
+# Logs e Dados Temporários
+*.log
+*.sqlite3
+*.db
+
+# Configurações de IDE e Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Artefatos do Sistema Operacional
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Futuro Flutter / Dart (Planejamento de Migração)
+.dart_tool/
+.packages
+build/
+*.apk
+*.aab
+*.ipa
+windows/flutter/ephemeral/
+linux/flutter/ephemeral/
+macos/Flutter/ephemeral/
+android/.gradle/
+ios/Pods/
