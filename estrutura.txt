@@ -1,0 +1,4 @@
+Impressione/
+├── build.py            # Script híbrido inteligente (detecta S.O. e compila)
+├── requirements.txt    # Todas as dependências centralizadas
+└── app.py              # O código unificado (Cliente + Servidor na mesma UI)
