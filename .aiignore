@@ -53,6 +53,7 @@ ehthumbs.db
 desktop.ini
 
 # Futuro Flutter / Dart (Planejamento de Migração)
+.local-tools/
 .dart_tool/
 .packages
 build/

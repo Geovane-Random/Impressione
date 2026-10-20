@@ -83,7 +83,19 @@ Impressione/
 cd "c:\Users\pichau\Desktop\Impressione 1.0 lts"
 ```
 
-### 2. Criar e Ativar Ambiente Virtual (Recomendado)
+### ⚡ Preparação Automática com `dev-setup.py` (Recomendado)
+Você pode configurar todo o ambiente (Python e Flutter) com um único comando:
+
+```bash
+python dev-setup.py           # Configura Python (requirements.txt) e Flutter automaticamente
+python dev-setup.py --doctor  # Verifica o status das bibliotecas e ferramentas instaladas
+```
+
+---
+
+### Ou Preparação Manual passo a passo:
+
+#### 1. Criar e Ativar Ambiente Virtual
 ```bash
 # Windows
 python -m venv .venv
@@ -94,12 +106,12 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 3. Instalar Dependências
+#### 2. Instalar Dependências Python
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Iniciar a Aplicação
+#### 3. Iniciar a Aplicação Python (PySide6)
 ```bash
 python app.py
 ```
@@ -131,17 +143,43 @@ Você pode usar o aplicativo oficial do LocalSend no seu celular ou outro PC par
 
 ---
 
-## 🚀 Próximo Passo: Migração para Flutter
+---
 
-Embora a implementação atual em **Python + PySide6** seja funcional e estável, o projeto possui um plano estratégico de evolução para **Flutter (Dart)**.
+## 📱 Nova Versão Multiplataforma em Flutter (Disponível!)
 
-### Por que migrar para Flutter?
-- **Desempenho Nativo:** Inicialização instantânea e menor consumo de memória RAM (< 40 MB vs ~150 MB do Python/PySide6).
-- **Distribuição Simplificada:** Binários desktop verdadeiramente nativos sem necessidade de descompactação em tempo de execução (`onefile` do PyInstaller).
-- **Código Compartilhado Real:** Mesma base de código para Desktop (Windows, Linux, macOS) e Mobile (Android, iOS).
-- **Mesma Stack do LocalSend:** O próprio LocalSend é desenvolvido em Flutter, facilitando compatibilidade de bibliotecas e interoperabilidade.
+A versão nativa e multiplataforma em **Flutter (Dart)** já está implementada na pasta [`impressione_flutter/`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter)!
 
-Consulte o documento completo com o plano de fases, pacotes recomendados e arquitetura no arquivo [AGENTS.md](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/AGENTS.md).
+### ✨ Destaques da Versão Flutter:
+- **Design Polido (Compose Samples Style):** Interface adaptativa inspirada nos exemplos de referência do Android Jetpack Compose (*Jetsnack*, *Reply*, *Owl*), com tema escuro elegante, bordas tonais sutis, cantos suaves (`22px`), chips de status tipo *pill* com dot luminoso e micro-interações fluidas.
+- **Protocolo LocalSend v2 em Dart Puro:** Socket Multicast UDP (`224.0.0.167:53317`), servidor HTTP (`shelf`/`HttpServer`) e handshake de tokens assíncrono.
+- **Impressão Multiplataforma:** Motor de impressão nativo utilizando o plugin oficial `printing`, compatível com Windows (Spooler), Linux (CUPS), macOS, Android e iOS.
+- **Suporte Desktop & Mobile:** Layout responsivo com `NavigationRail` para telas amplas (Desktop) e `NavigationBar` para celulares.
+
+### ⚡ Automação e Inicialização com 1 Clique (Bootstrap):
+O repositório inclui automação completa para configurar o Flutter, runners nativos e dependências automaticamente:
+
+- **No Windows:**
+  - Basta dar um duplo clique em [`run-windows.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.bat) ou executar no terminal:
+    ```powershell
+    python run-windows.py
+    ```
+  - *O script verifica se o Flutter está instalado; se não estiver, faz o download do canal stable automaticamente para `.local-tools/flutter`, gera os runners ausentes, instala os pacotes com `flutter pub get` e abre a aplicação!*
+
+- **No Linux:**
+  ```bash
+  ./run-linux.sh
+  # ou: python3 run-linux.py
+  ```
+
+- **Diagnóstico e Ferramentas (`bootstrap.py`):**
+  ```bash
+  python bootstrap.py doctor           # Diagnostica Git, Flutter e compiladores C++ nativos
+  python bootstrap.py setup            # Executa a preparação completa das ferramentas
+  python bootstrap.py install-flutter  # Baixa ou atualiza o SDK do Flutter localmente
+  python bootstrap.py run              # Executa a aplicação Flutter
+  ```
+
+Consulte também o [README do Flutter](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/README.md) e o manual técnico em [AGENTS.md](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/AGENTS.md).
 
 ---
 

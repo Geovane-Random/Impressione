@@ -1,8 +1,45 @@
 Impressione/
-├── build.py            # Script híbrido inteligente (detecta S.O. e compila)
+├── dev-setup.py        # Preparador unificado do ambiente (Python + Flutter + Diagnósticos)
+├── bootstrap.py        # Automação e instalador do ambiente Flutter (detecta, clona SDK e configura)
+├── run-windows.py      # Launcher inteligente para Windows (configura e executa no desktop)
+├── run-windows.bat     # Executável de duplo clique para Windows
+├── run-linux.py        # Launcher inteligente para Linux
+├── run-linux.sh        # Executável de terminal para Linux
+├── build.py            # Script híbrido para compilar executável Python standalone
 ├── requirements.txt    # Dependências do Python centralizadas
-├── app.py              # Código unificado (GUI PySide6 + Servidor Flask + LocalSend Protocol)
+├── app.py              # Versão Python original (GUI PySide6 + Servidor Flask + LocalSend Protocol)
 ├── README.md           # Documentação completa do projeto
-├── AGENTS.md           # Diretrizes para agentes de IA e plano de migração para Flutter
+├── AGENTS.md           # Diretrizes para agentes de IA e manual técnico
 ├── .aiignore           # Padrões de exclusão de contexto para IA
-└── .gitignore          # Padrões de exclusão para o Git
+├── .gitignore          # Padrões de exclusão para o Git
+└── impressione_flutter/ # Versão nativa multiplataforma (Flutter / Dart + Compose Style)
+    ├── pubspec.yaml
+    ├── analysis_options.yaml
+    ├── README.md
+    ├── android/
+    │   └── app/src/main/AndroidManifest.xml
+    └── lib/
+        ├── main.dart
+        ├── core/
+        │   ├── constants/network_constants.dart
+        │   ├── theme/app_theme.dart
+        │   └── utils/logger_service.dart
+        ├── data/models/
+        │   ├── device_model.dart
+        │   └── transfer_session.dart
+        ├── services/
+        │   ├── print_service.dart
+        │   ├── discovery_service.dart
+        │   ├── server_service.dart
+        │   └── client_transfer_service.dart
+        └── ui/
+            ├── view_models/app_view_model.dart
+            ├── widgets/
+            │   ├── compose_card.dart
+            │   ├── device_card.dart
+            │   └── status_chip.dart
+            └── views/
+                ├── home_screen.dart
+                ├── send_tab_view.dart
+                ├── settings_tab_view.dart
+                └── devices_logs_tab_view.dart

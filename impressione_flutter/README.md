@@ -1,0 +1,75 @@
+# 📱 Impressione Flutter
+
+Versão multiplataforma nativa do **Impressione**, compatível com o ecossistema **LocalSend (Protocolo v2)** e projetada com estética moderna inspirada nas amostras do **Jetpack Compose Samples** (Jetsnack, Reply e Owl).
+
+---
+
+## 🚀 Como Executar
+
+### Pré-requisitos
+- Flutter SDK (versão 3.19.0 ou superior)
+- Suporte para a plataforma desejada habilitado (`flutter config --enable-windows-desktop`, etc.)
+
+### 1. Obter Dependências
+```bash
+flutter pub get
+```
+
+### 2. Executar em Modo de Desenvolvimento
+```bash
+# No Windows Desktop
+flutter run -d windows
+
+# No Linux Desktop
+flutter run -d linux
+
+# No macOS Desktop
+flutter run -d macos
+
+# No Android (Emulador ou Dispositivo Físico conectado via USB)
+flutter run -d android
+```
+
+### 3. Compilar Executável de Produção
+```bash
+# Windows (Gera executável nativo em build/windows/x64/runner/Release)
+flutter build windows
+
+# Android (Gera APK em build/app/outputs/flutter-apk/app-release.apk)
+flutter build apk
+```
+
+---
+
+## 🏛️ Estrutura de Arquivos
+
+```text
+impressione_flutter/
+├── lib/
+│   ├── main.dart
+│   ├── core/
+│   │   ├── constants/network_constants.dart
+│   │   ├── theme/app_theme.dart               # Design System inspirado em Compose Samples
+│   │   └── utils/logger_service.dart
+│   ├── data/
+│   │   └── models/
+│   │       ├── device_model.dart             # Modelo de nós LocalSend com pattern matching
+│   │       └── transfer_session.dart         # Handshake /prepare-upload e tokens
+│   ├── services/
+│   │   ├── discovery_service.dart            # Multicast UDP 224.0.0.167:53317 e varredura /24
+│   │   ├── server_service.dart               # Servidor HTTP LocalSend v2 + rotas Impressione
+│   │   ├── client_transfer_service.dart      # Upload streaming com fallback
+│   │   └── print_service.dart                # Despacho de impressão física multiplataforma
+│   └── ui/
+│       ├── view_models/app_view_model.dart    # Estado reativo MVVM (ChangeNotifier)
+│       ├── widgets/
+│       │   ├── compose_card.dart              # Card com cantos suaves e bordas tonais
+│       │   ├── device_card.dart               # Card de dispositivo descoberto com badges
+│       │   └── status_chip.dart               # Pill chip de status com dot animado
+│       └── views/
+│           ├── home_screen.dart               # Layout adaptativo (Desktop Rail vs Mobile Bar)
+│           ├── send_tab_view.dart             # Radar de dispositivos, seleção e disparo
+│           ├── settings_tab_view.dart         # Controle do servidor e impressora local
+│           └── devices_logs_tab_view.dart     # Terminal de auditoria ao vivo
+└── pubspec.yaml
+```
