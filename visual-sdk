@@ -1,0 +1,23 @@
+# =====================================================================
+# Script de Configuração do Ambiente Flutter para Windows
+# =====================================================================
+
+Write-Host "[*] Adicionando Flutter ao PATH do sistema..." -ForegroundColor Cyan
+
+$flutterBin = "C:\src\flutter\bin"
+$currentPath = [Environment]::GetEnvironmentVariable("Path", "Machine")
+
+if ($currentPath -notlike "*$flutterBin*") {
+    [Environment]::SetEnvironmentVariable("Path", "$currentPath;$flutterBin", "Machine")
+    Write-Host "[+] Caminho do Flutter adicionado com sucesso!" -ForegroundColor Green
+} else {
+    Write-Host "[=] O Flutter ja esta configurado no PATH." -ForegroundColor Yellow
+}
+
+# Atualiza a sessão atual do PowerShell
+$env:Path += ";$flutterBin"
+
+Write-Host "[*] Verificando dependências do Flutter (Flutter Doctor)..." -ForegroundColor Cyan
+flutter doctor
+
+Write-Host "`n[PRONTO] Se o Visual Studio (C++) ainda não estiver instalado, baixe e instale o Visual Studio Community com a carga de trabalho 'Desenvolvimento para desktop com C++'." -ForegroundColor Yellow

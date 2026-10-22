@@ -375,8 +375,20 @@ def native_requirements(system: str | None = None) -> list[tuple[bool, str, str]
                 text=True,
                 check=False,
             )
-            has_cpp_workload = result.returncode == 0 and bool(result.stdout.strip())
-        return [(has_cpp_workload, "Visual Studio 2022 com workload 'Desenvolvimento para Desktop com C++'", "https://visualstudio.microsoft.com/downloads/")]
+        # Verifica Modo de Desenvolvedor no Windows (necessário para symlinks de plugins)
+        dev_mode_ok = False
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock") as key:
+                val, _ = winreg.QueryValueEx(key, "AllowDevelopmentWithoutDevLicense")
+                dev_mode_ok = (val == 1)
+        except Exception:
+            dev_mode_ok = False
+
+        return [
+            (dev_mode_ok, "Modo de Desenvolvedor do Windows (para symlinks de plugins Flutter)", "Execute: start ms-settings:developers"),
+            (has_cpp_workload, "Visual Studio 2022 com workload 'Desenvolvimento para Desktop com C++'", "https://visualstudio.microsoft.com/downloads/"),
+        ]
     if target == "macos":
         xcode_select = shutil.which("xcode-select")
         developer_dir = ""
@@ -407,6 +419,19 @@ def native_requirements(system: str | None = None) -> list[tuple[bool, str, str]
 def _native_install_command(system: str | None = None) -> list[str] | None:
     target = system or detect_system()
     if target == "windows":
+        vs_setup = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft Visual Studio/Installer/setup.exe"
+        build_tools_path = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Microsoft Visual Studio/2022/BuildTools"
+        if vs_setup.is_file() and build_tools_path.is_dir():
+            return [
+                str(vs_setup),
+                "modify",
+                "--installPath",
+                str(build_tools_path),
+                "--add",
+                "Microsoft.VisualStudio.Workload.NativeDesktop",
+                "--includeRecommended",
+                "--passive",
+            ]
         winget = shutil.which("winget")
         if not winget:
             return None
@@ -551,7 +576,20 @@ def setup(*, skip_deps: bool = False, skip_native: bool = False, auto_yes: bool 
     missing = [p for p in platforms if not (FLUTTER_PROJECT / p).exists()]
     if missing:
         print(f"[+] Gerando runners de plataforma ausentes: {', '.join(missing)}...")
-        _run([flutter, "create", f"--platforms={','.join(missing)}", "."], cwd=FLUTTER_PROJECT)
+        try:
+            _run([flutter, "create", f"--platforms={','.join(missing)}", "."], cwd=FLUTTER_PROJECT)
+        except BootstrapError as error:
+            if os.name == "nt":
+                print(
+                    "\n⚠ ATENÇÃO (Modo de Desenvolvedor Necessário):\n"
+                    "O Flutter no Windows requer suporte a links simbólicos (symlinks) para os plugins desktop.\n"
+                    "Como habilitar:\n"
+                    "  1. Pressione Win + R e execute: ms-settings:developers\n"
+                    "  2. Ative a chave 'Modo de Desenvolvedor' (Developer Mode).\n"
+                    "  3. Em seguida, execute 'python run-windows.py' novamente.\n",
+                    file=sys.stderr,
+                )
+            raise
     else:
         print("[OK] Runners de plataforma (windows, linux, macos, android) já presentes.")
 
