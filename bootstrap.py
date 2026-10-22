@@ -10,6 +10,7 @@ import argparse
 import os
 import platform
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +32,97 @@ FLUTTER_HOME = TOOLS / "flutter"
 
 class BootstrapError(RuntimeError):
     """Erro acionável de configuração de ambiente."""
+
+
+def _force_rmtree(path: Path | str) -> None:
+    """Remove diretórios de forma forçada, contornando travas e permissões somente leitura no Windows."""
+    target = Path(path)
+    if not target.exists():
+        return
+
+    def _make_writable(func, file_path, exc_info):
+        try:
+            os.chmod(file_path, stat.S_IWRITE | stat.S_IREAD)
+            func(file_path)
+        except Exception:
+            pass
+
+    try:
+        if sys.version_info >= (3, 12):
+            def _on_exc(func, file_path, exc):
+                try:
+                    os.chmod(file_path, stat.S_IWRITE | stat.S_IREAD)
+                    func(file_path)
+                except Exception:
+                    pass
+            shutil.rmtree(target, on_exc=_on_exc)
+        else:
+            shutil.rmtree(target, onerror=_make_writable)
+    except Exception:
+        pass
+
+    # Fallback para Windows usando o interpretador do sistema
+    if target.exists() and os.name == "nt":
+        subprocess.run(
+            ["cmd.exe", "/c", "rmdir", "/s", "/q", str(target.resolve())],
+            check=False,
+            capture_output=True,
+        )
+
+
+def add_to_user_path_permanently(directory: Path | str) -> bool:
+    """Adiciona um diretório ao PATH permanente de usuário (Windows Registry ou Shell Profile Unix)."""
+    target_dir = str(Path(directory).resolve())
+    if os.name == "nt":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment", 0, winreg.KEY_READ | winreg.KEY_WRITE) as key:
+                try:
+                    current_path, _ = winreg.QueryValueEx(key, "Path")
+                except FileNotFoundError:
+                    current_path = ""
+                parts = [p.strip() for p in current_path.split(";") if p.strip()]
+                normalized = [p.lower() for p in parts]
+                if target_dir.lower() not in normalized:
+                    new_path = f"{target_dir};{current_path}" if current_path else target_dir
+                    winreg.SetValueEx(key, "Path", 0, winreg.REG_EXPAND_SZ, new_path)
+                    print(f"✔ [PATH] Adicionado com sucesso ao PATH do usuário: {target_dir}")
+                    
+                    # Notifica o sistema para que novas janelas herdem sem necessidade de reiniciar
+                    try:
+                        import ctypes
+                        HWND_BROADCAST = 0xFFFF
+                        WM_SETTINGCHANGE = 0x001A
+                        SMTO_ABORTIFHUNG = 0x0002
+                        result = ctypes.c_ulong()
+                        ctypes.windll.user32.SendMessageTimeoutW(
+                            HWND_BROADCAST, WM_SETTINGCHANGE, 0, "Environment", SMTO_ABORTIFHUNG, 3000, ctypes.byref(result)
+                        )
+                    except Exception:
+                        pass
+                    return True
+                else:
+                    print(f"ℹ [PATH] O diretório já consta no PATH permanente: {target_dir}")
+                    return True
+        except Exception as error:
+            print(f"⚠ [PATH] Não foi possível persistir no registro do Windows: {error}")
+            return False
+    else:
+        home = Path.home()
+        candidates = [home / ".bashrc", home / ".zshrc", home / ".profile"]
+        export_line = f'\nexport PATH="$PATH:{target_dir}"\n'
+        for config_file in candidates:
+            if config_file.is_file():
+                try:
+                    content = config_file.read_text(encoding="utf-8", errors="replace")
+                    if target_dir not in content:
+                        with config_file.open("a", encoding="utf-8") as f:
+                            f.write(export_line)
+                        print(f"✔ [PATH] Export adicionado a {config_file.name}")
+                        return True
+                except Exception:
+                    pass
+        return False
 
 
 def detect_system(system: str | None = None) -> str:
@@ -97,8 +189,8 @@ def _candidate_flutter_dirs() -> list[Path]:
         FLUTTER_HOME,
         home / "flutter",
         home / ".flutter",
-        home / ".local" / "share" / "flutter",
         home / "development" / "flutter",
+        home / ".local" / "share" / "flutter",
         home / "snap" / "flutter" / "common" / "flutter",
     ])
 
@@ -109,9 +201,14 @@ def _candidate_flutter_dirs() -> list[Path]:
         program_files = os.environ.get("ProgramFiles")
         if program_files:
             candidates.append(Path(program_files) / "flutter")
+        program_files_x86 = os.environ.get("ProgramFiles(x86)")
+        if program_files_x86:
+            candidates.append(Path(program_files_x86) / "flutter")
         candidates.extend([
             Path(r"C:\src\flutter"),
             Path(r"C:\flutter"),
+            Path(r"D:\src\flutter"),
+            Path(r"D:\flutter"),
         ])
     else:
         candidates.extend([
@@ -159,47 +256,99 @@ def find_flutter() -> Path | None:
     return None
 
 
-def ensure_flutter() -> str:
-    found = find_flutter()
-    if found:
-        print(f"[OK] Reutilizando Flutter SDK existente em: {found}")
-        _add_to_path(found.parent)
-        return str(found)
+def ensure_flutter(
+    target_dir: Path | None = None,
+    channel: str = "stable",
+    persist_path: bool = False,
+    force_reinstall: bool = False,
+) -> str:
+    target = (target_dir or FLUTTER_HOME).resolve()
+
+    if not force_reinstall:
+        found = find_flutter()
+        if found:
+            print(f"[OK] Flutter SDK detectado e pronto para uso: {found}")
+            _add_to_path(found.parent)
+            if persist_path:
+                add_to_user_path_permanently(found.parent)
+            return str(found)
 
     git = shutil.which("git")
     if not git:
         raise BootstrapError(
-            "Git não foi encontrado no PATH. Instale o Git (https://git-scm.com) para clonar o Flutter SDK automaticamente."
+            "Git não foi encontrado no PATH. Instale o Git (https://git-scm.com) para baixar o Flutter SDK."
         )
 
-    if FLUTTER_HOME.exists():
-        executable = _flutter_executable()
-        if not executable.is_file():
-            print(f"Pasta {FLUTTER_HOME} existe mas está incompleta; limpando para nova tentativa...")
-            shutil.rmtree(FLUTTER_HOME, ignore_errors=True)
-        else:
-            try:
-                _run([executable, "--version"])
-                _add_to_path(executable.parent)
-                return str(executable)
-            except BootstrapError:
-                print(f"Flutter em {FLUTTER_HOME} com erro de execução; reinstalando...")
-                shutil.rmtree(FLUTTER_HOME, ignore_errors=True)
+    # Tratamento caso o diretório já exista
+    if target.exists():
+        executable = _flutter_executable(target)
+        git_dir = target / ".git"
 
-    FLUTTER_HOME.parent.mkdir(parents=True, exist_ok=True)
-    print(f"📥 Clonando Flutter stable para {FLUTTER_HOME}...")
+        # Se já for um repositório git do Flutter oficial
+        if git_dir.is_dir() and not force_reinstall:
+            try:
+                check_origin = subprocess.run(
+                    [git, "-C", str(target), "remote", "get-url", "origin"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if "flutter" in check_origin.stdout.lower():
+                    print(f"🔄 Repositório Flutter existente em {target}. Atualizando branch '{channel}'...")
+                    _run([git, "-C", str(target), "fetch", "--depth", "1", "origin", channel], cwd=target)
+                    _run([git, "-C", str(target), "checkout", channel], cwd=target)
+                    _run([git, "-C", str(target), "pull"], cwd=target)
+                    if executable.is_file():
+                        _add_to_path(executable.parent)
+                        if persist_path:
+                            add_to_user_path_permanently(executable.parent)
+                        return str(executable)
+            except Exception as e:
+                print(f"Aviso ao sincronizar repositório existente: {e}")
+
+        # Se for um diretório incompleto ou corrompido, limpa com segurança
+        print(f"Pasta {target} incompleta ou inválida; limpando de forma segura...")
+        _force_rmtree(target)
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    print(f"📥 Baixando Flutter SDK ({channel}) via Git clone para {target}...")
     try:
-        _run([git, "clone", "--depth", "1", "--branch", "stable", "https://github.com/flutter/flutter.git", FLUTTER_HOME])
+        _run([git, "clone", "--depth", "1", "--branch", channel, "https://github.com/flutter/flutter.git", str(target)])
     except Exception as error:
-        if FLUTTER_HOME.exists():
-            shutil.rmtree(FLUTTER_HOME, ignore_errors=True)
+        if target.exists():
+            _force_rmtree(target)
         raise BootstrapError(f"Falha ao clonar Flutter SDK: {error}") from error
 
-    executable = _flutter_executable()
+    executable = _flutter_executable(target)
     if not executable.is_file():
-        raise BootstrapError(f"Flutter não foi encontrado após o clone: {executable}")
+        raise BootstrapError(f"Executável do Flutter não encontrado após clone em: {executable}")
+
     _add_to_path(executable.parent)
-    _run([executable, "--version"])
+    if persist_path:
+        add_to_user_path_permanently(executable.parent)
+
+    print("\n⚡ Inicializando artefatos do Flutter (precache)...")
+    try:
+        sys_name = detect_system()
+        _run([str(executable), "precache", f"--{sys_name}"], cwd=target)
+    except Exception as e:
+        print(f"Aviso no precache (não crítico): {e}")
+
+    # Habilita plataforma desktop no Flutter imediatamente
+    system = detect_system()
+    config_flag = {
+        "windows": "--enable-windows-desktop",
+        "linux": "--enable-linux-desktop",
+        "macos": "--enable-macos-desktop",
+    }.get(system)
+    if config_flag:
+        try:
+            _run([str(executable), "config", config_flag], cwd=target)
+        except Exception:
+            pass
+
+    print("\n🔍 Versão do Flutter instalada com sucesso:")
+    _run([str(executable), "--version"], cwd=target)
     return str(executable)
 
 
@@ -458,7 +607,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     setup_parser.add_argument("--skip-native-check", action="store_true", help="Pula verificação de compiladores nativos")
     setup_parser.add_argument("-y", "--yes", action="store_true", help="Aceita instalação de dependências nativas sem perguntar")
 
-    commands.add_parser("install-flutter", help="Baixa ou atualiza o Flutter SDK stable localmente")
+    install_parser = commands.add_parser("install-flutter", help="Baixa ou atualiza o Flutter SDK local ou globalmente")
+    install_parser.add_argument("--path", "-d", help="Diretório onde o Flutter será instalado (padrão: .local-tools/flutter)")
+    install_parser.add_argument("--global", "-g", dest="global_install", action="store_true", help="Instala em pasta global recomendada (C:\\src\\flutter ou ~/flutter) e adiciona ao PATH")
+    install_parser.add_argument("--channel", "-c", default="stable", choices=["stable", "beta", "master"], help="Canal do Flutter (padrão: stable)")
+    install_parser.add_argument("--add-to-path", "-p", action="store_true", help="Adiciona o Flutter permanentemente ao PATH de usuário do sistema")
+    install_parser.add_argument("--force", "-f", action="store_true", help="Força nova instalação mesmo que já exista uma cópia")
 
     run_parser = commands.add_parser("run", help="Executa o app Flutter")
     run_parser.add_argument("target", nargs="?", default=None, help="Alvo de execução (windows, linux, macos, android)")
@@ -476,7 +630,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "setup":
             return setup(skip_deps=args.skip_deps, skip_native=args.skip_native_check, auto_yes=args.yes)
         if args.command == "install-flutter":
-            ensure_flutter()
+            target_dir = None
+            persist = args.add_to_path
+            if args.global_install:
+                target_dir = Path(r"C:\src\flutter") if os.name == "nt" else Path.home() / "flutter"
+                persist = True
+            elif args.path:
+                target_dir = Path(args.path)
+
+            ensure_flutter(
+                target_dir=target_dir,
+                channel=args.channel,
+                persist_path=persist,
+                force_reinstall=args.force,
+            )
             return 0
         if args.command == "run":
             return run_app(args.target)

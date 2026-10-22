@@ -159,11 +159,17 @@ A versão nativa e multiplataforma em **Flutter (Dart)** já está implementada 
 O repositório inclui automação completa para configurar o Flutter, runners nativos e dependências automaticamente:
 
 - **No Windows:**
-  - Basta dar um duplo clique em [`run-windows.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.bat) ou executar no terminal:
-    ```powershell
-    python run-windows.py
-    ```
-  - *O script verifica se o Flutter está instalado; se não estiver, faz o download do canal stable automaticamente para `.local-tools/flutter`, gera os runners ausentes, instala os pacotes com `flutter pub get` e abre a aplicação!*
+  - **Instalação do Flutter com 1 Clique:**
+    - Execute [`install-flutter.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/install-flutter.bat) ou use o PowerShell:
+      ```powershell
+      .\install-flutter.ps1
+      ```
+  - **Executar a Aplicação:**
+    - Basta dar um duplo clique em [`run-windows.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.bat) ou executar no terminal:
+      ```powershell
+      python run-windows.py
+      ```
+  - *O script verifica se o Flutter está instalado; se não estiver, faz o download do canal stable automaticamente, gera os runners ausentes, instala os pacotes com `flutter pub get` e abre a aplicação!*
 
 - **No Linux:**
   ```bash
@@ -173,10 +179,11 @@ O repositório inclui automação completa para configurar o Flutter, runners na
 
 - **Diagnóstico e Ferramentas (`bootstrap.py`):**
   ```bash
-  python bootstrap.py doctor           # Diagnostica Git, Flutter e compiladores C++ nativos
-  python bootstrap.py setup            # Executa a preparação completa das ferramentas
-  python bootstrap.py install-flutter  # Baixa ou atualiza o SDK do Flutter localmente
-  python bootstrap.py run              # Executa a aplicação Flutter
+  python bootstrap.py doctor                 # Diagnostica Git, Flutter e compiladores C++ nativos
+  python bootstrap.py setup                  # Executa a preparação completa das ferramentas
+  python bootstrap.py install-flutter        # Baixa ou atualiza o SDK do Flutter localmente (.local-tools)
+  python bootstrap.py install-flutter --global # Instala em C:\src\flutter e adiciona ao PATH de usuário
+  python bootstrap.py run                    # Executa a aplicação Flutter
   ```
 
 Consulte também o [README do Flutter](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/README.md) e o manual técnico em [AGENTS.md](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/AGENTS.md).

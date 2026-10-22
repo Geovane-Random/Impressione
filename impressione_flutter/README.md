@@ -8,6 +8,7 @@ Versão multiplataforma nativa do **Impressione**, compatível com o ecossistema
 
 ### Pré-requisitos
 - Flutter SDK (versão 3.19.0 ou superior)
+  - *Dica:* Você pode instalar o Flutter SDK automaticamente executando [`install-flutter.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/install-flutter.bat) ou `python bootstrap.py install-flutter` na raiz do projeto.
 - Suporte para a plataforma desejada habilitado (`flutter config --enable-windows-desktop`, etc.)
 
 ### 1. Obter Dependências
