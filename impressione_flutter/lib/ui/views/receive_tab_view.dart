@@ -20,63 +20,104 @@ class ReceiveTabView extends StatelessWidget {
       builder: (context, _) {
         final receivedFiles = viewModel.receivedFiles;
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Cabeçalho da Aba de Recebimento
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isNarrow = constraints.maxWidth < 600;
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.all(isNarrow ? 16 : 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Receber e Imprimir',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.5,
+                  // Cabeçalho da Aba de Recebimento adaptativo
+                  if (isNarrow)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Receber e Imprimir',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Gerencie arquivos recebidos na rede e a impressora de destino.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Gerencie arquivos recebidos na rede e a impressora de destino.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: viewModel.openReceivedFolder,
-                    icon: const Icon(Icons.folder_open_rounded, size: 18),
-                    label: const Text('Abrir Pasta de Recebidos'),
-                  ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: OutlinedButton.icon(
+                            onPressed: viewModel.openReceivedFolder,
+                            icon: const Icon(Icons.folder_open_rounded, size: 18),
+                            label: const Text('Abrir Pasta de Recebidos'),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Receber e Imprimir',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Gerencie arquivos recebidos na rede e a impressora de destino.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        OutlinedButton.icon(
+                          onPressed: viewModel.openReceivedFolder,
+                          icon: const Icon(Icons.folder_open_rounded, size: 18),
+                          label: const Text('Abrir Pasta de Recebidos'),
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 20),
+
+                  // Card de Status do Servidor de Recebimento
+                  _buildServerBanner(context, isNarrow),
+                  const SizedBox(height: 20),
+
+                  // Card Seletor Rápido de Impressora
+                  _buildPrinterQuickSelect(context),
+                  const SizedBox(height: 20),
+
+                  // Lista de Arquivos Recebidos
+                  _buildReceivedFilesList(context, receivedFiles),
                 ],
               ),
-              const SizedBox(height: 24),
-
-              // Card de Status do Servidor de Recebimento
-              _buildServerBanner(context),
-              const SizedBox(height: 20),
-
-              // Card Seletor Rápido de Impressora
-              _buildPrinterQuickSelect(context),
-              const SizedBox(height: 24),
-
-              // Lista de Arquivos Recebidos
-              _buildReceivedFilesList(context, receivedFiles),
-            ],
-          ),
+            );
+          },
         );
       },
     );
   }
 
-  Widget _buildServerBanner(BuildContext context) {
+  Widget _buildServerBanner(BuildContext context, bool isNarrow) {
     final isRunning = viewModel.isServerRunning;
     final isIsolated = viewModel.isolateFromLocalSend;
 
@@ -84,10 +125,14 @@ class ReceiveTabView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 12,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     padding: const EdgeInsets.all(10),
@@ -109,7 +154,7 @@ class ReceiveTabView extends StatelessWidget {
                     children: [
                       Text(
                         isRunning ? 'Servidor de Recebimento ATIVO' : 'Servidor de Recebimento PARADO',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -124,14 +169,15 @@ class ReceiveTabView extends StatelessWidget {
                   ),
                 ],
               ),
-              Row(
+              Wrap(
+                spacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   StatusChip(
                     label: isIsolated ? 'Isolado do LocalSend' : 'Modo Híbrido',
                     color: isIsolated ? AppTheme.primaryColor : AppTheme.accentAmber,
                     icon: isIsolated ? Icons.security_rounded : Icons.public_rounded,
                   ),
-                  const SizedBox(width: 12),
                   Switch(
                     value: isRunning,
                     onChanged: (val) => viewModel.toggleServer(val),
@@ -155,15 +201,20 @@ class ReceiveTabView extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.print_rounded, color: AppTheme.accentGreen),
-                  SizedBox(width: 8),
-                  Text(
-                    'Impressora de Destino',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ],
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.print_rounded, color: AppTheme.accentGreen),
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Impressora de Destino',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: viewModel.refreshPrinters,
@@ -180,7 +231,7 @@ class ReceiveTabView extends StatelessWidget {
             )
           else ...[
             DropdownButtonFormField<String>(
-              initialValue: viewModel.selectedPrinter.isNotEmpty ? viewModel.selectedPrinter : null,
+              value: viewModel.selectedPrinter.isNotEmpty ? viewModel.selectedPrinter : null,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.local_printshop_outlined),
                 labelText: 'Impressora Selecionada',
@@ -219,17 +270,12 @@ class ReceiveTabView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                const Icon(Icons.history_rounded, color: AppTheme.secondaryColor),
-                const SizedBox(width: 8),
-                Text(
-                  'Fila de Documentos Recebidos (${receivedFiles.length})',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                ),
-              ],
+            const Icon(Icons.history_rounded, color: AppTheme.secondaryColor),
+            const SizedBox(width: 8),
+            Text(
+              'Fila de Documentos Recebidos (${receivedFiles.length})',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -238,7 +284,7 @@ class ReceiveTabView extends StatelessWidget {
           ComposeCard(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 36),
+                padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Column(
                   children: [
                     Icon(
@@ -258,6 +304,7 @@ class ReceiveTabView extends StatelessWidget {
                         fontSize: 12,
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),
@@ -275,80 +322,115 @@ class ReceiveTabView extends StatelessWidget {
               final sizeKb = (item.size / 1024).toStringAsFixed(1);
               final timeFormatted = DateFormat('HH:mm:ss').format(item.receivedAt);
 
-              return ComposeCard(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: item.printed
-                            ? AppTheme.accentGreen.withValues(alpha: 0.12)
-                            : AppTheme.secondaryColor.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final isTight = constraints.maxWidth < 450;
+
+                  final fileHeader = Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: item.printed
+                              ? AppTheme.accentGreen.withValues(alpha: 0.12)
+                              : AppTheme.secondaryColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          item.printed ? Icons.check_circle_outline_rounded : Icons.description_rounded,
+                          color: item.printed ? AppTheme.accentGreen : AppTheme.secondaryColor,
+                          size: 24,
+                        ),
                       ),
-                      child: Icon(
-                        item.printed ? Icons.check_circle_outline_rounded : Icons.description_rounded,
-                        color: item.printed ? AppTheme.accentGreen : AppTheme.secondaryColor,
-                        size: 26,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.fileName,
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 4),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                '$sizeKb KB • $timeFormatted • De: ${item.senderAlias}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                                ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.fileName,
+                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '$sizeKb KB • $timeFormatted • De: ${item.senderAlias}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                               ),
-                              if (item.printed)
-                                StatusChip(
-                                  label: 'Impresso em ${item.printedOn ?? viewModel.selectedPrinter}',
-                                  color: AppTheme.accentGreen,
-                                  icon: Icons.print_rounded,
-                                )
-                              else
-                                const StatusChip(
-                                  label: 'Salvo em disco',
-                                  color: AppTheme.secondaryColor,
-                                ),
-                            ],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+
+                  final statusAndButtons = Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.spaceBetween,
+                    children: [
+                      if (item.printed)
+                        StatusChip(
+                          label: 'Impresso em ${item.printedOn ?? viewModel.selectedPrinter}',
+                          color: AppTheme.accentGreen,
+                          icon: Icons.print_rounded,
+                        )
+                      else
+                        const StatusChip(
+                          label: 'Salvo em disco',
+                          color: AppTheme.secondaryColor,
+                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Abrir Arquivo',
+                            icon: const Icon(Icons.visibility_rounded, size: 20),
+                            onPressed: () => viewModel.openFile(item.filePath),
+                          ),
+                          const SizedBox(width: 4),
+                          ElevatedButton.icon(
+                            onPressed: () => _showPrintConfirmDialog(context, item),
+                            icon: const Icon(Icons.print_rounded, size: 16),
+                            label: Text(item.printed ? 'Reimprimir' : 'Imprimir'),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Row(
+                    ],
+                  );
+
+                  if (isTight) {
+                    return ComposeCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          fileHeader,
+                          const SizedBox(height: 12),
+                          const Divider(height: 1),
+                          const SizedBox(height: 12),
+                          statusAndButtons,
+                        ],
+                      ),
+                    );
+                  }
+
+                  return ComposeCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        IconButton(
-                          tooltip: 'Abrir Arquivo',
-                          icon: const Icon(Icons.visibility_rounded, size: 20),
-                          onPressed: () => viewModel.openFile(item.filePath),
-                        ),
-                        const SizedBox(width: 4),
-                        ElevatedButton.icon(
-                          onPressed: () => _showPrintConfirmDialog(context, item),
-                          icon: const Icon(Icons.print_rounded, size: 16),
-                          label: Text(item.printed ? 'Reimprimir' : 'Imprimir'),
-                        ),
+                        fileHeader,
+                        const SizedBox(height: 10),
+                        statusAndButtons,
                       ],
                     ),
-                  ],
-                ),
+                  );
+                },
               );
             },
           ),
@@ -369,12 +451,16 @@ class ReceiveTabView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Arquivo: ${item.fileName}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(
+                  'Arquivo: ${item.fileName}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 16),
                 const Text('Escolha a impressora:'),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  initialValue: selectedDialogPrinter.isNotEmpty ? selectedDialogPrinter : null,
+                  value: selectedDialogPrinter.isNotEmpty ? selectedDialogPrinter : null,
                   items: viewModel.printers.map((p) {
                     return DropdownMenuItem(
                       value: p.name,

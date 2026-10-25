@@ -18,63 +18,104 @@ class SendTabView extends StatelessWidget {
     return ListenableBuilder(
       listenable: viewModel,
       builder: (context, _) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Cabeçalho da seção de envio
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isNarrow = constraints.maxWidth < 600;
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.all(isNarrow ? 16 : 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Enviar Documentos',
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.5,
+                  // Cabeçalho da seção de envio adaptativo
+                  if (isNarrow)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Enviar Documentos',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Selecione os arquivos e o nó de destino na rede local.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Selecione os arquivos e o nó de destino na rede local.',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: viewModel.rescanNetwork,
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('Atualizar Rede'),
-                  ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: OutlinedButton.icon(
+                            onPressed: viewModel.rescanNetwork,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text('Atualizar Rede'),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Enviar Documentos',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Selecione os arquivos e o nó de destino na rede local.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        OutlinedButton.icon(
+                          onPressed: viewModel.rescanNetwork,
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: const Text('Atualizar Rede'),
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 20),
+
+                  // Área de seleção de arquivos
+                  _buildFilesSection(context, isNarrow),
+                  const SizedBox(height: 20),
+
+                  // Área de seleção de dispositivo de destino
+                  _buildDevicesSection(context, isNarrow),
+                  const SizedBox(height: 20),
+
+                  // Barra de progresso e botão de disparo
+                  _buildActionSection(context),
                 ],
               ),
-              const SizedBox(height: 24),
-
-              // Área de seleção de arquivos
-              _buildFilesSection(context),
-              const SizedBox(height: 24),
-
-              // Área de seleção de dispositivo de destino
-              _buildDevicesSection(context),
-              const SizedBox(height: 24),
-
-              // Barra de progresso e botão de disparo
-              _buildActionSection(context),
-            ],
-          ),
+            );
+          },
         );
       },
     );
   }
 
-  Widget _buildFilesSection(BuildContext context) {
+  Widget _buildFilesSection(BuildContext context, bool isNarrow) {
     final theme = Theme.of(context);
     final files = viewModel.selectedFiles;
 
@@ -82,10 +123,14 @@ class SendTabView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 10,
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.folder_open_rounded, color: AppTheme.primaryColor),
                   const SizedBox(width: 8),
@@ -95,7 +140,10 @@ class SendTabView extends StatelessWidget {
                   ),
                 ],
               ),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (files.isNotEmpty)
                     TextButton.icon(
@@ -104,11 +152,13 @@ class SendTabView extends StatelessWidget {
                       label: const Text('Limpar'),
                       style: TextButton.styleFrom(foregroundColor: AppTheme.accentRed),
                     ),
-                  const SizedBox(width: 8),
                   ElevatedButton.icon(
                     onPressed: viewModel.pickFiles,
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Adicionar Arquivos'),
+                    label: const Text(
+                      'Adicionar Arquivos',
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -162,8 +212,14 @@ class SendTabView extends StatelessWidget {
                   title: Text(
                     name,
                     style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Text('$sizeKb KB • ${file.path}'),
+                  subtitle: Text(
+                    '$sizeKb KB • ${file.path}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   trailing: IconButton(
                     icon: const Icon(Icons.close_rounded, size: 18),
                     onPressed: () => viewModel.removeFile(file),
@@ -176,17 +232,21 @@ class SendTabView extends StatelessWidget {
     );
   }
 
-  Widget _buildDevicesSection(BuildContext context) {
+  Widget _buildDevicesSection(BuildContext context, bool isNarrow) {
     final theme = Theme.of(context);
     final devices = viewModel.discoveredDevices;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
           children: [
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 const Icon(Icons.radar_rounded, color: AppTheme.accentGreen),
                 const SizedBox(width: 8),
@@ -208,22 +268,24 @@ class SendTabView extends StatelessWidget {
           ComposeCard(
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 36),
+                padding: const EdgeInsets.symmetric(vertical: 32),
                 child: Column(
                   children: [
                     const CircularProgressIndicator(strokeWidth: 2.5),
                     const SizedBox(height: 16),
                     const Text(
-                      'Buscando dispositivos LocalSend e Impressione na rede local...',
+                      'Buscando dispositivos Impressione na rede local...',
                       style: TextStyle(fontWeight: FontWeight.w600),
+                      textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Certifique-se de que o app de destino está aberto na mesma rede Wi-Fi/Ethernet.',
+                      'Certifique-se de que o outro nó está ativo na mesma rede Wi-Fi/Ethernet.',
                       style: TextStyle(
                         fontSize: 12,
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),
@@ -234,11 +296,11 @@ class SendTabView extends StatelessWidget {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 380,
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: isNarrow ? 600 : 380,
               mainAxisExtent: 135,
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
             ),
             itemCount: devices.length,
             itemBuilder: (context, index) {
@@ -271,10 +333,14 @@ class SendTabView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  status,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                Expanded(
+                  child: Text(
+                    status,
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '${(progress * 100).toInt()}%',
                   style: const TextStyle(
@@ -304,12 +370,15 @@ class SendTabView extends StatelessWidget {
                     child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                   )
                 : const Icon(Icons.send_rounded),
-            label: Text(
-              isSending
-                  ? 'Transferindo...'
-                  : (viewModel.selectedDevice == null
-                      ? 'Selecione um nó de destino para enviar'
-                      : 'Enviar para ${viewModel.selectedDevice!.alias}'),
+            label: Flexible(
+              child: Text(
+                isSending
+                    ? 'Transferindo...'
+                    : (viewModel.selectedDevice == null
+                        ? 'Selecione um nó de destino para enviar'
+                        : 'Enviar para ${viewModel.selectedDevice!.alias}'),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
         ],
@@ -319,7 +388,7 @@ class SendTabView extends StatelessWidget {
 
   void _showManualIpDialog(BuildContext context) {
     final ipController = TextEditingController();
-    final portController = TextEditingController(text: '53317');
+    final portController = TextEditingController(text: '${viewModel.serverPort}');
 
     showDialog(
       context: context,
@@ -355,7 +424,7 @@ class SendTabView extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               final ip = ipController.text.trim();
-              final port = int.tryParse(portController.text.trim()) ?? 53317;
+              final port = int.tryParse(portController.text.trim()) ?? viewModel.serverPort;
               if (ip.isNotEmpty) {
                 final manualDevice = DeviceModel(
                   alias: 'Nó Manual ($ip)',

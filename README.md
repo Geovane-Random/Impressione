@@ -193,3 +193,4 @@ Consulte também o [README do Flutter](file:///c:/Users/pichau/Desktop/Impressio
 ## 📄 Licença
 
 Desenvolvido para uso pessoal e comercial em automação de impressão em rede local. Distribuído sob a licença MIT.
+Créditos ao projeto localsend pelo protocolo de rede.

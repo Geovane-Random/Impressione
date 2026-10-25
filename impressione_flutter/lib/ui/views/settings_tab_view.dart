@@ -36,45 +36,51 @@ class _SettingsTabViewState extends State<SettingsTabView> {
     return ListenableBuilder(
       listenable: vm,
       builder: (context, _) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Configurações',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.5,
-                ),
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final isNarrow = constraints.maxWidth < 600;
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.all(isNarrow ? 16 : 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Configurações',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Ajuste o isolamento de rede, servidor e preferências de impressão.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Card de Isolamento de Rede
+                  _buildIsolationConfig(context, vm),
+                  const SizedBox(height: 16),
+
+                  // Card do Servidor HTTP
+                  _buildServerConfig(context, vm),
+                  const SizedBox(height: 16),
+
+                  // Card de Impressão
+                  _buildPrinterConfig(context, vm),
+                  const SizedBox(height: 16),
+
+                  // Card de Identidade
+                  _buildIdentityConfig(context, vm),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Ajuste o isolamento de rede, servidor e preferências de impressão.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Card de Isolamento de Rede
-              _buildIsolationConfig(context, vm),
-              const SizedBox(height: 20),
-
-              // Card do Servidor HTTP
-              _buildServerConfig(context, vm),
-              const SizedBox(height: 20),
-
-              // Card de Impressão
-              _buildPrinterConfig(context, vm),
-              const SizedBox(height: 20),
-
-              // Card de Identidade
-              _buildIdentityConfig(context, vm),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -90,16 +96,22 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.shield_rounded, color: AppTheme.primaryColor),
-                  SizedBox(width: 8),
-                  Text(
-                    'Isolamento de Rede (Impressione vs LocalSend)',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ],
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.shield_rounded, color: AppTheme.primaryColor),
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Isolamento de Rede',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               StatusChip(
                 label: isIsolated ? 'Isolado' : 'Híbrido',
                 color: isIsolated ? AppTheme.primaryColor : AppTheme.accentAmber,
@@ -130,16 +142,22 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.dns_rounded, color: AppTheme.secondaryColor),
-                  SizedBox(width: 8),
-                  Text(
-                    'Servidor de Rede',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ],
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.dns_rounded, color: AppTheme.secondaryColor),
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Servidor de Rede',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               StatusChip(
                 label: vm.isServerRunning ? 'Online' : 'Offline',
                 color: vm.isServerRunning ? AppTheme.accentGreen : AppTheme.accentRed,
@@ -163,7 +181,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   children: [
                     const Text('Endereço IP Local', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
-                    Text(vm.localIp, style: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'monospace')),
+                    Text(
+                      vm.localIp,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'monospace'),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -173,7 +195,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   children: [
                     const Text('Porta Ativa', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
-                    Text('${vm.serverPort}', style: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'monospace')),
+                    Text(
+                      '${vm.serverPort}',
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'monospace'),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -192,15 +218,20 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Row(
-                children: [
-                  Icon(Icons.print_rounded, color: AppTheme.accentGreen),
-                  SizedBox(width: 8),
-                  Text(
-                    'Configuração da Impressora',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                ],
+              const Expanded(
+                child: Row(
+                  children: [
+                    Icon(Icons.print_rounded, color: AppTheme.accentGreen),
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Configuração da Impressora',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               OutlinedButton.icon(
                 onPressed: vm.refreshPrinters,
@@ -219,7 +250,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
             const Text('Impressora Padrão para Recebimento:', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              initialValue: vm.selectedPrinter.isNotEmpty ? vm.selectedPrinter : null,
+              value: vm.selectedPrinter.isNotEmpty ? vm.selectedPrinter : null,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.local_printshop_outlined),
               ),

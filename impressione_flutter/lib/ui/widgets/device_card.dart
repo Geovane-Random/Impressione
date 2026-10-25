@@ -76,6 +76,8 @@ class DeviceCard extends StatelessWidget {
                         color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                         fontFamily: 'monospace',
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
