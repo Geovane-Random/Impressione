@@ -1,0 +1,311 @@
+import 'package:flutter/material.dart';
+import '../../core/theme/app_theme.dart';
+import '../view_models/app_view_model.dart';
+import '../widgets/compose_card.dart';
+import '../widgets/status_chip.dart';
+
+class SettingsTabView extends StatefulWidget {
+  final AppViewModel viewModel;
+
+  const SettingsTabView({super.key, required this.viewModel});
+
+  @override
+  State<SettingsTabView> createState() => _SettingsTabViewState();
+}
+
+class _SettingsTabViewState extends State<SettingsTabView> {
+  late TextEditingController _aliasController;
+
+  @override
+  void initState() {
+    super.initState();
+    _aliasController = TextEditingController(text: widget.viewModel.alias);
+  }
+
+  @override
+  void dispose() {
+    _aliasController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final vm = widget.viewModel;
+
+    return ListenableBuilder(
+      listenable: vm,
+      builder: (context, _) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Configurações',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Ajuste o isolamento de rede, servidor e preferências de impressão.',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Card de Isolamento de Rede
+              _buildIsolationConfig(context, vm),
+              const SizedBox(height: 20),
+
+              // Card do Servidor HTTP
+              _buildServerConfig(context, vm),
+              const SizedBox(height: 20),
+
+              // Card de Impressão
+              _buildPrinterConfig(context, vm),
+              const SizedBox(height: 20),
+
+              // Card de Identidade
+              _buildIdentityConfig(context, vm),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildIsolationConfig(BuildContext context, AppViewModel vm) {
+    final isIsolated = vm.isolateFromLocalSend;
+
+    return ComposeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.shield_rounded, color: AppTheme.primaryColor),
+                  SizedBox(width: 8),
+                  Text(
+                    'Isolamento de Rede (Impressione vs LocalSend)',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+              StatusChip(
+                label: isIsolated ? 'Isolado' : 'Híbrido',
+                color: isIsolated ? AppTheme.primaryColor : AppTheme.accentAmber,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Isolar do LocalSend Oficial', style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text(
+              'Opera em porta e canal Multicast próprios do Impressione (53388 / 224.0.0.188). '
+              'Impede que instâncias oficiais do LocalSend interfiram na rede ou causem conflitos de porta.',
+            ),
+            value: isIsolated,
+            onChanged: (val) => vm.setIsolateFromLocalSend(val),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildServerConfig(BuildContext context, AppViewModel vm) {
+    return ComposeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.dns_rounded, color: AppTheme.secondaryColor),
+                  SizedBox(width: 8),
+                  Text(
+                    'Servidor de Rede',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+              StatusChip(
+                label: vm.isServerRunning ? 'Online' : 'Offline',
+                color: vm.isServerRunning ? AppTheme.accentGreen : AppTheme.accentRed,
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Ativar Servidor de Recebimento', style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text('Permite que outros aparelhos na rede enviem arquivos para impressão.'),
+            value: vm.isServerRunning,
+            onChanged: (val) => vm.toggleServer(val),
+          ),
+          const Divider(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Endereço IP Local', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 4),
+                    Text(vm.localIp, style: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'monospace')),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Porta Ativa', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 4),
+                    Text('${vm.serverPort}', style: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'monospace')),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPrinterConfig(BuildContext context, AppViewModel vm) {
+    return ComposeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Row(
+                children: [
+                  Icon(Icons.print_rounded, color: AppTheme.accentGreen),
+                  SizedBox(width: 8),
+                  Text(
+                    'Configuração da Impressora',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+              OutlinedButton.icon(
+                onPressed: vm.refreshPrinters,
+                icon: const Icon(Icons.refresh_rounded, size: 16),
+                label: const Text('Atualizar'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (vm.printers.isEmpty)
+            const Text(
+              'Nenhuma impressora física detectada no sistema operacional.',
+              style: TextStyle(color: AppTheme.accentAmber, fontWeight: FontWeight.w600),
+            )
+          else ...[
+            const Text('Impressora Padrão para Recebimento:', style: TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: vm.selectedPrinter.isNotEmpty ? vm.selectedPrinter : null,
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.local_printshop_outlined),
+              ),
+              items: vm.printers.map((p) {
+                return DropdownMenuItem<String>(
+                  value: p.name,
+                  child: Text(
+                    '${p.name}${p.isDefault ? " (Padrão do SO)" : ""}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                );
+              }).toList(),
+              onChanged: (val) {
+                if (val != null) vm.selectPrinter(val);
+              },
+            ),
+          ],
+          const SizedBox(height: 16),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Impressão Automática ao Receber', style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text('Imprime documentos e imagens imediatamente no spooler assim que o upload for finalizado.'),
+            value: vm.autoPrint,
+            onChanged: (val) => vm.setAutoPrint(val),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Excluir Arquivo Temporário Após Impressão', style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text('Remove o arquivo da pasta temporária após envio bem-sucedido para a fila de impressão.'),
+            value: vm.deleteAfterPrint,
+            onChanged: (val) => vm.setDeleteAfterPrint(val),
+          ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: OutlinedButton.icon(
+              onPressed: vm.selectedPrinter.isNotEmpty ? () => vm.testPrint() : null,
+              icon: const Icon(Icons.text_snippet_outlined, size: 18),
+              label: const Text('Imprimir Página de Teste'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIdentityConfig(BuildContext context, AppViewModel vm) {
+    return ComposeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.badge_rounded, color: AppTheme.primaryLight),
+              SizedBox(width: 8),
+              Text(
+                'Nome do Dispositivo na Rede (Alias)',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _aliasController,
+                  decoration: const InputDecoration(
+                    hintText: 'Digite o nome do nó',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              ElevatedButton(
+                onPressed: () {
+                  vm.setAlias(_aliasController.text);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Nome do dispositivo atualizado com sucesso!')),
+                  );
+                },
+                child: const Text('Salvar'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

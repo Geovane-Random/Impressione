@@ -1,0 +1,401 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:crypto/crypto.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:printing/printing.dart';
+import '../../core/constants/network_constants.dart';
+import '../../core/utils/logger_service.dart';
+import '../../data/models/device_model.dart';
+import '../../data/models/received_file.dart';
+import '../../services/client_transfer_service.dart';
+import '../../services/discovery_service.dart';
+import '../../services/print_service.dart';
+import '../../services/server_service.dart';
+
+class AppViewModel extends ChangeNotifier {
+  final LoggerService _logger = LoggerService();
+  final ServerService _serverService = ServerService();
+  final DiscoveryService _discoveryService = DiscoveryService();
+  final PrintService _printService = PrintService();
+  final ClientTransferService _clientService = ClientTransferService();
+
+  StreamSubscription? _devicesSub;
+  StreamSubscription? _receivedSub;
+
+  String _alias = 'Impressione';
+  String _fingerprint = '';
+  String _localIp = '127.0.0.1';
+  bool _isServerRunning = false;
+  int _serverPort = NetworkConstants.impressionePort;
+  bool _isolateFromLocalSend = true;
+
+  List<Printer> _printers = [];
+  String _selectedPrinter = '';
+  bool _autoPrint = true;
+  bool _deleteAfterPrint = false; // Manter arquivos recebidos por padrão
+
+  List<DeviceModel> _discoveredDevices = [];
+  DeviceModel? _selectedDevice;
+
+  final List<File> _selectedFiles = [];
+  bool _isSending = false;
+  double _transferProgress = 0.0;
+  String _transferStatus = '';
+
+  List<ReceivedFile> _receivedFiles = [];
+
+  // Getters
+  String get alias => _alias;
+  String get localIp => _localIp;
+  bool get isServerRunning => _isServerRunning;
+  int get serverPort => _serverPort;
+  bool get isolateFromLocalSend => _isolateFromLocalSend;
+  List<Printer> get printers => _printers;
+  String get selectedPrinter => _selectedPrinter;
+  bool get autoPrint => _autoPrint;
+  bool get deleteAfterPrint => _deleteAfterPrint;
+  List<DeviceModel> get discoveredDevices => _discoveredDevices;
+  DeviceModel? get selectedDevice => _selectedDevice;
+  List<File> get selectedFiles => List.unmodifiable(_selectedFiles);
+  bool get isSending => _isSending;
+  double get transferProgress => _transferProgress;
+  String get transferStatus => _transferStatus;
+  List<ReceivedFile> get receivedFiles => _receivedFiles;
+
+  Future<void> init() async {
+    _initDeviceIdentity();
+    await _detectLocalIp();
+
+    _serverService.setSelfInfoProvider(getSelfDeviceModel);
+    _serverService.setIsolatedMode(_isolateFromLocalSend);
+
+    _discoveryService.setSelfInfoProvider(getSelfDeviceModel);
+    _discoveryService.setIsolatedMode(_isolateFromLocalSend);
+
+    // Carregar impressoras disponíveis no SO
+    await refreshPrinters();
+
+    // Iniciar servidor HTTP
+    await startServer();
+
+    // Ouvir novos dispositivos descobertos
+    _devicesSub = _discoveryService.devicesStream.listen((devices) {
+      _discoveredDevices = devices;
+      if (_selectedDevice != null &&
+          !_discoveredDevices.any((d) => d.id == _selectedDevice!.id)) {
+        _selectedDevice = null;
+      }
+      notifyListeners();
+    });
+
+    // Ouvir novos arquivos recebidos
+    _receivedSub = _serverService.receivedFilesStream.listen((files) {
+      _receivedFiles = files;
+      notifyListeners();
+    });
+
+    await _discoveryService.start();
+    _logger.log('Impressione iniciado [Modo Isolado: ${_isolateFromLocalSend ? "ATIVO" : "DESATIVADO"}].');
+  }
+
+  void _initDeviceIdentity() {
+    final host = Platform.localHostname;
+    _alias = 'Impressione - $host';
+    final rawKey = '$host-${Platform.operatingSystem}-${DateTime.now().millisecondsSinceEpoch}';
+    _fingerprint = sha256.convert(utf8.encode(rawKey)).toString();
+  }
+
+  Future<void> _detectLocalIp() async {
+    try {
+      final interfaces = await NetworkInterface.list(
+        includeLoopback: false,
+        type: InternetAddressType.IPv4,
+      );
+      for (final iface in interfaces) {
+        for (final addr in iface.addresses) {
+          if (!addr.isLoopback) {
+            _localIp = addr.address;
+            return;
+          }
+        }
+      }
+    } catch (_) {
+      _localIp = '127.0.0.1';
+    }
+  }
+
+  DeviceModel getSelfDeviceModel() {
+    return DeviceModel(
+      alias: _alias,
+      version: NetworkConstants.protocolVersion,
+      deviceModel: Platform.operatingSystem,
+      deviceType: 'desktop',
+      fingerprint: _fingerprint,
+      ip: _localIp,
+      port: _serverPort,
+      protocol: 'http',
+      download: false,
+      isImpressione: true,
+      signature: NetworkConstants.impressioneSignature,
+      printers: _printers.map((p) => p.name).toList(),
+      defaultPrinter: _selectedPrinter,
+      autoPrint: _autoPrint,
+    );
+  }
+
+  Future<void> setIsolateFromLocalSend(bool isolate) async {
+    if (_isolateFromLocalSend == isolate) return;
+    _isolateFromLocalSend = isolate;
+    _logger.log('Alterando modo de rede para: ${isolate ? "ISOLADO (Impressione)" : "HÍBRIDO (LocalSend)"}...');
+
+    _serverService.setIsolatedMode(isolate);
+    _discoveryService.setIsolatedMode(isolate);
+
+    // Reinicia pilha de rede com a nova configuração de portas e multicast
+    _discoveryService.stop();
+    _discoveryService.clearDevices();
+    await _serverService.stop();
+
+    await startServer();
+    await _discoveryService.start();
+
+    notifyListeners();
+  }
+
+  Future<void> refreshPrinters() async {
+    _printers = await _printService.getAvailablePrinters();
+    if (_printers.isNotEmpty) {
+      if (_selectedPrinter.isEmpty || !_printers.any((p) => p.name == _selectedPrinter)) {
+        final def = _printers.cast<Printer?>().firstWhere((p) => p?.isDefault == true, orElse: () => null);
+        _selectedPrinter = def?.name ?? _printers.first.name;
+      }
+    }
+    _serverService.selectedPrinter = _selectedPrinter;
+    notifyListeners();
+  }
+
+  void setAlias(String newAlias) {
+    if (newAlias.trim().isNotEmpty) {
+      _alias = newAlias.trim();
+      notifyListeners();
+      _discoveryService.sendBeacon(announce: true);
+    }
+  }
+
+  void selectPrinter(String printerName) {
+    _selectedPrinter = printerName;
+    _serverService.selectedPrinter = printerName;
+    _logger.log('Impressora selecionada alterada para: "$printerName"');
+    notifyListeners();
+  }
+
+  void setAutoPrint(bool value) {
+    _autoPrint = value;
+    _serverService.autoPrint = value;
+    _logger.log('Impressão automática: ${value ? "ATIVADA" : "DESATIVADA"}');
+    notifyListeners();
+  }
+
+  void setDeleteAfterPrint(bool value) {
+    _deleteAfterPrint = value;
+    _serverService.deleteAfterPrint = value;
+    notifyListeners();
+  }
+
+  Future<void> startServer() async {
+    _serverService.autoPrint = _autoPrint;
+    _serverService.deleteAfterPrint = _deleteAfterPrint;
+    _serverService.selectedPrinter = _selectedPrinter;
+
+    final ok = await _serverService.start();
+    _isServerRunning = ok;
+    _serverPort = _serverService.port;
+    notifyListeners();
+  }
+
+  Future<void> stopServer() async {
+    await _serverService.stop();
+    _isServerRunning = false;
+    notifyListeners();
+  }
+
+  Future<void> toggleServer(bool enable) async {
+    if (enable) {
+      await startServer();
+    } else {
+      await stopServer();
+    }
+  }
+
+  void selectDevice(DeviceModel? device) {
+    _selectedDevice = device;
+    notifyListeners();
+  }
+
+  Future<void> pickFiles() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.any,
+      );
+
+      if (result != null && result.files.isNotEmpty) {
+        for (final item in result.files) {
+          if (item.path != null) {
+            final f = File(item.path!);
+            if (!_selectedFiles.any((existing) => existing.path == f.path)) {
+              _selectedFiles.add(f);
+            }
+          }
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      _logger.log('Erro ao selecionar arquivos: $e', isError: true);
+    }
+  }
+
+  void removeFile(File file) {
+    _selectedFiles.removeWhere((f) => f.path == file.path);
+    notifyListeners();
+  }
+
+  void clearFiles() {
+    _selectedFiles.clear();
+    notifyListeners();
+  }
+
+  Future<bool> sendFiles() async {
+    if (_selectedDevice == null) {
+      _logger.log('Selecione um nó de destino antes de enviar!', isError: true);
+      return false;
+    }
+    if (_selectedFiles.isEmpty) {
+      _logger.log('Selecione ao menos um arquivo para enviar!', isError: true);
+      return false;
+    }
+
+    _isSending = true;
+    _transferProgress = 0.0;
+    _transferStatus = 'Iniciando transferência...';
+    notifyListeners();
+
+    final success = await _clientService.sendFiles(
+      target: _selectedDevice!,
+      files: _selectedFiles,
+      self: getSelfDeviceModel(),
+      onProgress: (progress, status) {
+        _transferProgress = progress;
+        _transferStatus = status;
+        notifyListeners();
+      },
+    );
+
+    _isSending = false;
+    if (success) {
+      _selectedFiles.clear();
+      _transferStatus = 'Envio concluído com sucesso!';
+    }
+    notifyListeners();
+    return success;
+  }
+
+  Future<void> printReceivedFile(ReceivedFile item, {String? targetPrinter}) async {
+    final printer = targetPrinter ?? _selectedPrinter;
+    final file = File(item.filePath);
+    if (!file.existsSync()) {
+      _logger.log('Arquivo não encontrado no disco: ${item.filePath}', isError: true);
+      return;
+    }
+
+    _logger.log('Imprimindo arquivo recebido "${item.fileName}" na impressora "$printer"...');
+    final success = await _printService.printFile(
+      file,
+      printerName: printer,
+      deleteAfterPrint: _deleteAfterPrint,
+    );
+
+    item.printed = success;
+    if (success) {
+      item.printedOn = printer;
+    }
+    notifyListeners();
+  }
+
+  Future<void> openReceivedFolder() async {
+    try {
+      final dir = await _serverService.getUploadDirectory();
+      final path = dir.path;
+
+      if (Platform.isLinux) {
+        await Process.run('xdg-open', [path]);
+      } else if (Platform.isWindows) {
+        await Process.run('explorer', [path]);
+      } else if (Platform.isMacOS) {
+        await Process.run('open', [path]);
+      }
+    } catch (e) {
+      _logger.log('Erro ao abrir pasta de recebidos: $e', isError: true);
+    }
+  }
+
+  Future<void> openFile(String filePath) async {
+    try {
+      if (Platform.isLinux) {
+        await Process.run('xdg-open', [filePath]);
+      } else if (Platform.isWindows) {
+        await Process.run('explorer', [filePath]);
+      } else if (Platform.isMacOS) {
+        await Process.run('open', [filePath]);
+      }
+    } catch (e) {
+      _logger.log('Erro ao abrir arquivo: $e', isError: true);
+    }
+  }
+
+  Future<void> testPrint() async {
+    if (_selectedPrinter.isEmpty) {
+      _logger.log('Nenhuma impressora selecionada para teste.', isError: true);
+      return;
+    }
+
+    _logger.log('Enviando página de teste para: "$selectedPrinter"...');
+    final tempDir = Directory.systemTemp;
+    final testFile = File('${tempDir.path}/teste_impressione_${DateTime.now().millisecondsSinceEpoch}.txt');
+    await testFile.writeAsString(
+      '========================================\n'
+      '     TESTE DE IMPRESSÃO - IMPRESSIONE   \n'
+      '========================================\n\n'
+      'Dispositivo: $alias\n'
+      'Data/Hora: ${DateTime.now()}\n'
+      'Impressora: $selectedPrinter\n'
+      'Modo: ${_isolateFromLocalSend ? "Isolado (Exclusivo Impressione)" : "Compatível LocalSend"}\n\n'
+      'Se você está lendo este documento, a impressão\n'
+      'direta do Impressione Flutter está funcionando perfeitamente!\n'
+      '========================================\n'
+    );
+
+    await _printService.printFile(
+      testFile,
+      printerName: _selectedPrinter,
+      deleteAfterPrint: true,
+    );
+  }
+
+  Future<void> rescanNetwork() async {
+    _logger.log('Atualizando lista de dispositivos na rede...');
+    await _discoveryService.sendBeacon(announce: true);
+    await _discoveryService.sweepSubnet();
+  }
+
+  @override
+  void dispose() {
+    _devicesSub?.cancel();
+    _receivedSub?.cancel();
+    _discoveryService.dispose();
+    _serverService.stop();
+    super.dispose();
+  }
+}

@@ -9,8 +9,8 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
 
     <application
-        android:label="Impressione"
         android:name="${applicationName}"
+        android:label="impressione_flutter"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">
         <activity
