@@ -1,6 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:impressione_flutter/data/models/device_model.dart';
 import 'package:impressione_flutter/core/constants/network_constants.dart';
+import 'package:impressione_flutter/ui/view_models/app_view_model.dart';
+import 'package:impressione_flutter/ui/views/send_tab_view.dart';
+import 'package:impressione_flutter/ui/widgets/device_card.dart';
 
 void main() {
   test('DeviceModel serialization and deserialization with isolation', () {
@@ -27,5 +31,55 @@ void main() {
     expect(parsed.isImpressione, true);
     expect(parsed.defaultPrinter, 'HP LaserJet');
     expect(parsed.autoPrint, true);
+  });
+
+  testWidgets('SendTabView and DeviceCard render without ParentDataWidget or overflow errors',
+      (WidgetTester tester) async {
+    final vm = AppViewModel();
+    final device = DeviceModel(
+      alias: 'Impressione - Caixa',
+      ip: '192.168.15.146',
+      port: 53318,
+      isImpressione: true,
+      defaultPrinter: 'HP LaserJet P1005',
+      autoPrint: true,
+    );
+    vm.selectDevice(device);
+
+    await tester.binding.setSurfaceSize(const Size(900, 700));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SendTabView(viewModel: vm),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Enviar para Impressione - Caixa'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: 260,
+              child: DeviceCard(
+                device: device,
+                isSelected: true,
+                onSelect: () {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Auto-Print'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
