@@ -36,7 +36,8 @@ impressione_flutter/
     │   ├── discovery_service.dart             # RawDatagramSocket Multicast UDP + varredura /24
     │   ├── server_service.dart                # Servidor HTTP LocalSend v2 + endpoints Impressione
     │   ├── client_transfer_service.dart       # Upload de arquivos com fallback e consulta de impressoras
-    │   └── print_service.dart                 # Despacho de impressão multiplataforma (package:printing)
+    │   ├── print_service.dart                 # Despacho de impressão multiplataforma (package:printing)
+    │   └── settings_service.dart              # Persistência local das configurações em JSON
     └── ui/
         ├── view_models/app_view_model.dart    # Estado reativo MVVM (ChangeNotifier)
         ├── widgets/

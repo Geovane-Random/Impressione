@@ -14,9 +14,11 @@ class DiscoveryService {
   final LoggerService _logger = LoggerService();
 
   RawDatagramSocket? _socket;
+  RawDatagramSocket? _compatSocket;
   Timer? _beaconTimer;
   Timer? _cleanupTimer;
   bool _isRunning = false;
+  bool _isSweeping = false;
   bool _isolatedMode = true;
 
   final Map<String, DeviceModel> _discoveredDevices = {};
@@ -50,36 +52,20 @@ class DiscoveryService {
     final modeText = _isolatedMode ? 'Modo Isolado (Impressione)' : 'Modo Híbrido (LocalSend)';
     _logger.log('Iniciando serviço de descoberta [$modeText]...');
 
-    try {
-      final multicastAddress = InternetAddress(currentMulticast);
-      _socket = await RawDatagramSocket.bind(
-        InternetAddress.anyIPv4,
-        currentPort,
-        reuseAddress: true,
-        reusePort: !Platform.isWindows,
+    _socket = await _bindDiscoverySocket(
+      port: currentPort,
+      multicastGroup: currentMulticast,
+      logErrors: true,
+    );
+
+    // No Modo Isolado, abre escuta passiva adicional na porta padrão LocalSend
+    // para descobrir nós Impressione em modo híbrido/legado, ignorando LocalSend comum.
+    if (_isolatedMode) {
+      _compatSocket = await _bindDiscoverySocket(
+        port: NetworkConstants.localSendPort,
+        multicastGroup: NetworkConstants.localSendMulticast,
+        logErrors: false,
       );
-
-      _socket?.broadcastEnabled = true;
-      _socket?.multicastLoopback = true;
-
-      try {
-        _socket?.joinMulticast(multicastAddress);
-      } catch (e) {
-        _logger.log('Aviso ao ingressar no grupo multicast: $e');
-      }
-
-      _socket?.listen((event) {
-        if (event == RawSocketEvent.read) {
-          final datagram = _socket?.receive();
-          if (datagram != null) {
-            _handleIncomingPacket(datagram);
-          }
-        }
-      });
-
-      _logger.log('Ouvindo anúncios na porta $currentPort (Multicast $currentMulticast).');
-    } catch (e) {
-      _logger.log('Erro ao iniciar socket UDP de descoberta na porta $currentPort: $e', isError: true);
     }
 
     // Anúncio inicial
@@ -96,7 +82,72 @@ class DiscoveryService {
     });
 
     // Varredura de sub-rede rápida
-    sweepSubnet();
+    unawaited(sweepSubnet());
+  }
+
+  Future<RawDatagramSocket?> _bindDiscoverySocket({
+    required int port,
+    required String multicastGroup,
+    required bool logErrors,
+  }) async {
+    try {
+      final multicastAddress = InternetAddress(multicastGroup);
+      final socket = await RawDatagramSocket.bind(
+        InternetAddress.anyIPv4,
+        port,
+        reuseAddress: true,
+        reusePort: !Platform.isWindows,
+      );
+
+      socket.broadcastEnabled = true;
+      socket.multicastLoopback = true;
+
+      await _joinMulticastOnAllInterfaces(socket, multicastAddress);
+
+      socket.listen((event) {
+        if (event == RawSocketEvent.read) {
+          final datagram = socket.receive();
+          if (datagram != null) {
+            _handleIncomingPacket(datagram);
+          }
+        }
+      });
+
+      _logger.log('Ouvindo anúncios na porta $port (Multicast $multicastGroup).');
+      return socket;
+    } catch (e) {
+      if (logErrors) {
+        _logger.log('Erro ao iniciar socket UDP de descoberta na porta $port: $e', isError: true);
+      }
+      return null;
+    }
+  }
+
+  Future<void> _joinMulticastOnAllInterfaces(
+    RawDatagramSocket socket,
+    InternetAddress multicastAddress,
+  ) async {
+    bool joinedAny = false;
+    try {
+      final interfaces = await NetworkInterface.list(
+        includeLoopback: false,
+        type: InternetAddressType.IPv4,
+      );
+      for (final iface in interfaces) {
+        try {
+          socket.joinMulticast(multicastAddress, iface);
+          joinedAny = true;
+        } catch (_) {}
+      }
+    } catch (_) {}
+
+    if (!joinedAny) {
+      try {
+        socket.joinMulticast(multicastAddress);
+      } catch (e) {
+        _logger.log('Aviso ao ingressar no grupo multicast ${multicastAddress.address}: $e');
+      }
+    }
   }
 
   Future<void> sendBeacon({bool announce = false}) async {
@@ -113,12 +164,27 @@ class DiscoveryService {
         currentPort,
       );
 
-      // Envia via Broadcast na porta atual
+      // Envia via Broadcast global
       _socket?.send(
         bytes,
         InternetAddress('255.255.255.255'),
         currentPort,
       );
+
+      // Envia via Broadcast direcionado em cada sub-rede /24 local
+      final localIps = await _getLocalIpv4Addresses();
+      for (final localIp in localIps) {
+        final lastDot = localIp.lastIndexOf('.');
+        if (lastDot <= 0) continue;
+        final directedBroadcast = '${localIp.substring(0, lastDot + 1)}255';
+        try {
+          _socket?.send(
+            bytes,
+            InternetAddress(directedBroadcast),
+            currentPort,
+          );
+        } catch (_) {}
+      }
     } catch (_) {}
   }
 
@@ -153,7 +219,7 @@ class DiscoveryService {
       }
 
       if (json['announce'] == true) {
-        _respondToAnnounce(datagram.address, device.port);
+        _respondToAnnounce(datagram.address, currentPort);
       }
     } catch (_) {}
   }
@@ -186,31 +252,69 @@ class DiscoveryService {
     }
   }
 
+  List<int> _probePortsForCurrentMode() {
+    final ordered = _isolatedMode
+        ? [
+            ...NetworkConstants.impressioneFallbackPorts,
+            ...NetworkConstants.localSendFallbackPorts,
+          ]
+        : [
+            ...NetworkConstants.localSendFallbackPorts,
+            ...NetworkConstants.impressioneFallbackPorts,
+          ];
+    return ordered.toSet().toList();
+  }
+
   Future<void> sweepSubnet() async {
+    if (_isSweeping) return;
+    _isSweeping = true;
+
     try {
       final localIps = await _getLocalIpv4Addresses();
       if (localIps.isEmpty) return;
 
-      final futures = <Future>[];
+      final selfPort = _selfInfoProvider?.call().port;
+      final selfIpSet = localIps.toSet();
+      final portsToProbe = _probePortsForCurrentMode();
+      final targets = <(String ip, int port)>[];
+
       for (final localIp in localIps) {
-        final prefix = localIp.substring(0, localIp.lastIndexOf('.') + 1);
-        final selfLastOctet = int.tryParse(localIp.substring(localIp.lastIndexOf('.') + 1)) ?? 0;
+        final lastDot = localIp.lastIndexOf('.');
+        if (lastDot <= 0) continue;
+        final prefix = localIp.substring(0, lastDot + 1);
 
         for (int i = 1; i <= 254; i++) {
-          if (i == selfLastOctet) continue;
           final targetIp = '$prefix$i';
-          futures.add(_probeNode(targetIp, currentPort));
+          for (final port in portsToProbe) {
+            if (selfIpSet.contains(targetIp) && port == selfPort) {
+              continue;
+            }
+            targets.add((targetIp, port));
+          }
         }
       }
 
-      await Future.wait(futures);
+      const batchSize = 48;
+      final client = http.Client();
+      try {
+        for (int i = 0; i < targets.length && _isRunning; i += batchSize) {
+          final end = (i + batchSize < targets.length) ? i + batchSize : targets.length;
+          final batch = targets.sublist(i, end);
+          await Future.wait(
+            batch.map((target) => _probeNode(client, target.$1, target.$2)),
+          );
+        }
+      } finally {
+        client.close();
+      }
     } catch (e) {
       _logger.log('Aviso durante varredura de sub-rede: $e');
+    } finally {
+      _isSweeping = false;
     }
   }
 
-  Future<void> _probeNode(String ip, int port) async {
-    final client = http.Client();
+  Future<void> _probeNode(http.Client client, String ip, int port) async {
     try {
       final uri = Uri.parse('http://$ip:$port/api/localsend/v2/info');
       final res = await client.get(uri).timeout(NetworkConstants.sweepTimeout);
@@ -228,14 +332,15 @@ class DiscoveryService {
             return;
           }
         }
+
+        final isNew = !_discoveredDevices.containsKey(device.id);
         _discoveredDevices[device.id] = device;
         _devicesController.add(devices);
-        _logger.log('Dispositivo encontrado via varredura HTTP: ${device.alias} ($ip:$port)');
+        if (isNew) {
+          _logger.log('Dispositivo encontrado via varredura HTTP: ${device.alias} ($ip:$port)');
+        }
       }
-    } catch (_) {
-    } finally {
-      client.close();
-    }
+    } catch (_) {}
   }
 
   Future<List<String>> _getLocalIpv4Addresses() async {
@@ -262,6 +367,8 @@ class DiscoveryService {
     _cleanupTimer?.cancel();
     _socket?.close();
     _socket = null;
+    _compatSocket?.close();
+    _compatSocket = null;
   }
 
   void clearDevices() {

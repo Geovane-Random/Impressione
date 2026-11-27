@@ -65,7 +65,11 @@ class ClientTransferService {
           'port': self.port,
           'protocol': self.protocol,
           'download': false,
+          'is_impressione': self.isImpressione,
+          'signature': self.signature,
         },
+        'is_impressione': self.isImpressione,
+        'signature': self.signature,
         'files': filesMap,
       });
 

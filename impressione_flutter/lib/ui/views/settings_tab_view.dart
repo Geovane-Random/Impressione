@@ -169,7 +169,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
             contentPadding: EdgeInsets.zero,
             title: const Text('Ativar Servidor de Recebimento', style: TextStyle(fontWeight: FontWeight.w600)),
             subtitle: const Text('Permite que outros aparelhos na rede enviem arquivos para impressão.'),
-            value: vm.isServerRunning,
+            value: vm.serverEnabled,
             onChanged: (val) => vm.toggleServer(val),
           ),
           const Divider(height: 24),
@@ -250,7 +250,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
             const Text('Impressora Padrão para Recebimento:', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: vm.selectedPrinter.isNotEmpty ? vm.selectedPrinter : null,
+              initialValue: vm.selectedPrinter.isNotEmpty ? vm.selectedPrinter : null,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.local_printshop_outlined),
               ),

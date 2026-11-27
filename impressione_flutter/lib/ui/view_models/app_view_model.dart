@@ -13,6 +13,7 @@ import '../../services/client_transfer_service.dart';
 import '../../services/discovery_service.dart';
 import '../../services/print_service.dart';
 import '../../services/server_service.dart';
+import '../../services/settings_service.dart';
 
 class AppViewModel extends ChangeNotifier {
   final LoggerService _logger = LoggerService();
@@ -20,6 +21,10 @@ class AppViewModel extends ChangeNotifier {
   final DiscoveryService _discoveryService = DiscoveryService();
   final PrintService _printService = PrintService();
   final ClientTransferService _clientService = ClientTransferService();
+  final SettingsService _settingsService;
+
+  AppViewModel({SettingsService? settingsService})
+      : _settingsService = settingsService ?? SettingsService();
 
   StreamSubscription? _devicesSub;
   StreamSubscription? _receivedSub;
@@ -28,6 +33,7 @@ class AppViewModel extends ChangeNotifier {
   String _fingerprint = '';
   String _localIp = '127.0.0.1';
   bool _isServerRunning = false;
+  bool _serverEnabled = true;
   int _serverPort = NetworkConstants.impressionePort;
   bool _isolateFromLocalSend = true;
 
@@ -50,6 +56,7 @@ class AppViewModel extends ChangeNotifier {
   String get alias => _alias;
   String get localIp => _localIp;
   bool get isServerRunning => _isServerRunning;
+  bool get serverEnabled => _serverEnabled;
   int get serverPort => _serverPort;
   bool get isolateFromLocalSend => _isolateFromLocalSend;
   List<Printer> get printers => _printers;
@@ -65,7 +72,7 @@ class AppViewModel extends ChangeNotifier {
   List<ReceivedFile> get receivedFiles => _receivedFiles;
 
   Future<void> init() async {
-    _initDeviceIdentity();
+    await _loadSavedSettings();
     await _detectLocalIp();
 
     _serverService.setSelfInfoProvider(getSelfDeviceModel);
@@ -77,8 +84,12 @@ class AppViewModel extends ChangeNotifier {
     // Carregar impressoras disponíveis no SO
     await refreshPrinters();
 
-    // Iniciar servidor HTTP
-    await startServer();
+    // Iniciar servidor HTTP se habilitado nas configurações
+    if (_serverEnabled) {
+      await startServer();
+    } else {
+      _logger.log('Servidor HTTP mantido parado conforme configuração salva.');
+    }
 
     // Ouvir novos dispositivos descobertos
     _devicesSub = _discoveryService.devicesStream.listen((devices) {
@@ -100,11 +111,42 @@ class AppViewModel extends ChangeNotifier {
     _logger.log('Impressione iniciado [Modo Isolado: ${_isolateFromLocalSend ? "ATIVO" : "DESATIVADO"}].');
   }
 
-  void _initDeviceIdentity() {
+  Future<void> _loadSavedSettings() async {
+    final saved = await _settingsService.load();
     final host = Platform.localHostname;
-    _alias = 'Impressione - $host';
-    final rawKey = '$host-${Platform.operatingSystem}-${DateTime.now().millisecondsSinceEpoch}';
-    _fingerprint = sha256.convert(utf8.encode(rawKey)).toString();
+
+    _isolateFromLocalSend = saved.isolateFromLocalSend;
+    _alias = (saved.alias != null && saved.alias!.trim().isNotEmpty)
+        ? saved.alias!.trim()
+        : 'Impressione - $host';
+    _autoPrint = saved.autoPrint;
+    _deleteAfterPrint = saved.deleteAfterPrint;
+    _serverEnabled = saved.serverEnabled;
+    if (saved.selectedPrinter != null && saved.selectedPrinter!.isNotEmpty) {
+      _selectedPrinter = saved.selectedPrinter!;
+    }
+
+    if (saved.fingerprint != null && saved.fingerprint!.isNotEmpty) {
+      _fingerprint = saved.fingerprint!;
+    } else {
+      final rawKey = '$host-${Platform.operatingSystem}-${DateTime.now().millisecondsSinceEpoch}';
+      _fingerprint = sha256.convert(utf8.encode(rawKey)).toString();
+      await _persistSettings();
+    }
+  }
+
+  Future<void> _persistSettings() {
+    return _settingsService.save(
+      AppSettings(
+        isolateFromLocalSend: _isolateFromLocalSend,
+        alias: _alias,
+        fingerprint: _fingerprint,
+        selectedPrinter: _selectedPrinter,
+        autoPrint: _autoPrint,
+        deleteAfterPrint: _deleteAfterPrint,
+        serverEnabled: _serverEnabled,
+      ),
+    );
   }
 
   Future<void> _detectLocalIp() async {
@@ -148,6 +190,9 @@ class AppViewModel extends ChangeNotifier {
   Future<void> setIsolateFromLocalSend(bool isolate) async {
     if (_isolateFromLocalSend == isolate) return;
     _isolateFromLocalSend = isolate;
+    // Atualização otimista: anima o switch imediatamente
+    notifyListeners();
+    unawaited(_persistSettings());
     _logger.log('Alterando modo de rede para: ${isolate ? "ISOLADO (Impressione)" : "HÍBRIDO (LocalSend)"}...');
 
     _serverService.setIsolatedMode(isolate);
@@ -158,7 +203,9 @@ class AppViewModel extends ChangeNotifier {
     _discoveryService.clearDevices();
     await _serverService.stop();
 
-    await startServer();
+    if (_serverEnabled) {
+      await startServer();
+    }
     await _discoveryService.start();
 
     notifyListeners();
@@ -170,6 +217,7 @@ class AppViewModel extends ChangeNotifier {
       if (_selectedPrinter.isEmpty || !_printers.any((p) => p.name == _selectedPrinter)) {
         final def = _printers.cast<Printer?>().firstWhere((p) => p?.isDefault == true, orElse: () => null);
         _selectedPrinter = def?.name ?? _printers.first.name;
+        await _persistSettings();
       }
     }
     _serverService.selectedPrinter = _selectedPrinter;
@@ -179,6 +227,7 @@ class AppViewModel extends ChangeNotifier {
   void setAlias(String newAlias) {
     if (newAlias.trim().isNotEmpty) {
       _alias = newAlias.trim();
+      unawaited(_persistSettings());
       notifyListeners();
       _discoveryService.sendBeacon(announce: true);
     }
@@ -187,6 +236,7 @@ class AppViewModel extends ChangeNotifier {
   void selectPrinter(String printerName) {
     _selectedPrinter = printerName;
     _serverService.selectedPrinter = printerName;
+    unawaited(_persistSettings());
     _logger.log('Impressora selecionada alterada para: "$printerName"');
     notifyListeners();
   }
@@ -194,6 +244,7 @@ class AppViewModel extends ChangeNotifier {
   void setAutoPrint(bool value) {
     _autoPrint = value;
     _serverService.autoPrint = value;
+    unawaited(_persistSettings());
     _logger.log('Impressão automática: ${value ? "ATIVADA" : "DESATIVADA"}');
     notifyListeners();
   }
@@ -201,6 +252,7 @@ class AppViewModel extends ChangeNotifier {
   void setDeleteAfterPrint(bool value) {
     _deleteAfterPrint = value;
     _serverService.deleteAfterPrint = value;
+    unawaited(_persistSettings());
     notifyListeners();
   }
 
@@ -222,10 +274,23 @@ class AppViewModel extends ChangeNotifier {
   }
 
   Future<void> toggleServer(bool enable) async {
+    _serverEnabled = enable;
+    _isServerRunning = false;
+    // Atualização otimista: anima o switch imediatamente
+    notifyListeners();
+
+    // Sempre para o servidor primeiro para garantir estado limpo no singleton
+    // (evita o guard `if (_isRunning) return true` bloquear o religue)
+    await stopServer();
+    await _persistSettings();
+
     if (enable) {
       await startServer();
-    } else {
-      await stopServer();
+      // Se o start falhou (todas as portas ocupadas), reverte o switch
+      if (!_isServerRunning) {
+        _serverEnabled = false;
+        notifyListeners();
+      }
     }
   }
 

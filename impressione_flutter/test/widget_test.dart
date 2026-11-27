@@ -1,7 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:impressione_flutter/data/models/device_model.dart';
 import 'package:impressione_flutter/core/constants/network_constants.dart';
+import 'package:impressione_flutter/services/settings_service.dart';
 import 'package:impressione_flutter/ui/view_models/app_view_model.dart';
 import 'package:impressione_flutter/ui/views/send_tab_view.dart';
 import 'package:impressione_flutter/ui/widgets/device_card.dart';
@@ -81,5 +83,36 @@ void main() {
 
     expect(find.text('Auto-Print'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('SettingsService persists and restores user settings', () async {
+    final tempDir = await Directory.systemTemp.createTemp('impressione_settings_test_');
+    addTearDown(() async {
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    final service = SettingsService(storageDirOverride: tempDir);
+    const toSave = AppSettings(
+      isolateFromLocalSend: false,
+      alias: 'Impressione - Balcao',
+      fingerprint: 'abc123',
+      selectedPrinter: 'HP LaserJet P1005',
+      autoPrint: false,
+      deleteAfterPrint: true,
+      serverEnabled: false,
+    );
+
+    await service.save(toSave);
+    final loaded = await service.load();
+
+    expect(loaded.isolateFromLocalSend, false);
+    expect(loaded.alias, 'Impressione - Balcao');
+    expect(loaded.fingerprint, 'abc123');
+    expect(loaded.selectedPrinter, 'HP LaserJet P1005');
+    expect(loaded.autoPrint, false);
+    expect(loaded.deleteAfterPrint, true);
+    expect(loaded.serverEnabled, false);
   });
 }

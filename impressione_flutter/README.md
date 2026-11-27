@@ -61,7 +61,8 @@ impressione_flutter/
 │   │   ├── discovery_service.dart            # Multicast UDP 224.0.0.167:53317 e varredura /24
 │   │   ├── server_service.dart               # Servidor HTTP LocalSend v2 + rotas Impressione
 │   │   ├── client_transfer_service.dart      # Upload streaming com fallback
-│   │   └── print_service.dart                # Despacho de impressão física multiplataforma
+│   │   ├── print_service.dart                # Despacho de impressão física multiplataforma
+│   │   └── settings_service.dart             # Persistência local de preferências (JSON)
 │   └── ui/
 │       ├── view_models/app_view_model.dart    # Estado reativo MVVM (ChangeNotifier)
 │       ├── widgets/

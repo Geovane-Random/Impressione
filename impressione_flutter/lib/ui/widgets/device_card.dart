@@ -24,6 +24,7 @@ class DeviceCard extends StatelessWidget {
       isSelected: isSelected,
       onTap: onSelect,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(

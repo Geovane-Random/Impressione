@@ -86,8 +86,14 @@ class ServerService {
   }
 
   Future<void> stop() async {
-    if (!_isRunning) return;
-    await _server?.close(force: true);
+    // Sem guard: sempre limpa o estado, independente do flag _isRunning.
+    // Garante que o singleton não fique em estado inconsistente após
+    // Hot Restart ou falha de socket.
+    try {
+      await _server?.close(force: true);
+    } catch (_) {
+      // Socket pode já estar fechado; ignora.
+    }
     _server = null;
     _isRunning = false;
     _logger.log('Servidor HTTP encerrado.');

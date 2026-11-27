@@ -34,7 +34,8 @@ Impressione/
         │   ├── print_service.dart
         │   ├── discovery_service.dart
         │   ├── server_service.dart
-        │   └── client_transfer_service.dart
+        │   ├── client_transfer_service.dart
+        │   └── settings_service.dart
         └── ui/
             ├── view_models/app_view_model.dart
             ├── widgets/

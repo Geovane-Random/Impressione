@@ -179,7 +179,7 @@ class ReceiveTabView extends StatelessWidget {
                     icon: isIsolated ? Icons.security_rounded : Icons.public_rounded,
                   ),
                   Switch(
-                    value: isRunning,
+                    value: viewModel.serverEnabled,
                     onChanged: (val) => viewModel.toggleServer(val),
                   ),
                 ],
@@ -231,7 +231,7 @@ class ReceiveTabView extends StatelessWidget {
             )
           else ...[
             DropdownButtonFormField<String>(
-              value: viewModel.selectedPrinter.isNotEmpty ? viewModel.selectedPrinter : null,
+              initialValue: viewModel.selectedPrinter.isNotEmpty ? viewModel.selectedPrinter : null,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.local_printshop_outlined),
                 labelText: 'Impressora Selecionada',
@@ -460,7 +460,7 @@ class ReceiveTabView extends StatelessWidget {
                 const Text('Escolha a impressora:'),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  value: selectedDialogPrinter.isNotEmpty ? selectedDialogPrinter : null,
+                  initialValue: selectedDialogPrinter.isNotEmpty ? selectedDialogPrinter : null,
                   items: viewModel.printers.map((p) {
                     return DropdownMenuItem(
                       value: p.name,
