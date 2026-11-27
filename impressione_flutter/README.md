@@ -55,6 +55,7 @@ impressione_flutter/
 │   ├── data/
 │   │   └── models/
 │   │       ├── device_model.dart             # Modelo de nós LocalSend com pattern matching
+│   │       ├── received_file.dart            # Metadados de arquivos recebidos
 │   │       └── transfer_session.dart         # Handshake /prepare-upload e tokens
 │   ├── services/
 │   │   ├── discovery_service.dart            # Multicast UDP 224.0.0.167:53317 e varredura /24
@@ -69,6 +70,7 @@ impressione_flutter/
 │       │   └── status_chip.dart               # Pill chip de status com dot animado
 │       └── views/
 │           ├── home_screen.dart               # Layout adaptativo (Desktop Rail vs Mobile Bar)
+│           ├── receive_tab_view.dart          # Fila e ações de arquivos recebidos
 │           ├── send_tab_view.dart             # Radar de dispositivos, seleção e disparo
 │           ├── settings_tab_view.dart         # Controle do servidor e impressora local
 │           └── devices_logs_tab_view.dart     # Terminal de auditoria ao vivo

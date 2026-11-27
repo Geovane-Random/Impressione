@@ -56,7 +56,7 @@ class DiscoveryService {
         InternetAddress.anyIPv4,
         currentPort,
         reuseAddress: true,
-        reusePort: true,
+        reusePort: !Platform.isWindows,
       );
 
       _socket?.broadcastEnabled = true;

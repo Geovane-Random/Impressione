@@ -1,4 +1,4 @@
-# 🤖 AGENTS.md - Diretrizes do Repositório Impressione & Plano Flutter
+# 🤖 AGENTS.md - Diretrizes do Repositório Impressione (Flutter)
 
 > **Aviso para Agentes de IA:** Este documento serve como manual técnico, padrão arquitetural e guia de desenvolvimento para o repositório **Impressione**. Siga estas instruções estritamente ao inspecionar, refatorar ou expandir o código.
 
@@ -8,157 +8,84 @@
 
 - **Nome:** Impressione 1.0 LTS
 - **Objetivo:** Servidor e cliente de impressão em rede local compatível com o ecossistema **LocalSend (Protocolo v2)**.
-- **Estado Atual:** Implementado em **Python 3.10+** com interface gráfica em **PySide6 (Qt)** e servidor HTTP em **Flask**.
-- **Estado Futuro Planejado:** Migração completa para **Flutter (Dart)** para obter performance nativa, menor pegada de memória e suporte unificado a Desktop (Windows, Linux, macOS) e Mobile (Android, iOS).
+- **Arquitetura Atual:** Aplicação nativa multiplataforma em **Flutter (Dart)** localizada em [`impressione_flutter/`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter), suportada por scripts de automação, bootstrap de ambiente e compilação na raiz do repositório.
+- **Alvos Suportados:** Desktop (Windows, Linux, macOS) e Mobile (Android).
+
+*(Nota: O código legado em Python/PySide6/Flask foi removido, mantendo-se na raiz apenas os scripts de preparação de ambiente, execução e compilação para o projeto Flutter.)*
 
 ---
 
-## 🛠️ 2. Arquitetura Atual (Python / PySide6)
+## 🛠️ 2. Arquitetura do Aplicativo (`impressione_flutter/`)
 
-O arquivo central [app.py](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/app.py) contém toda a lógica da aplicação, dividida em quatro pilares fundamentais:
+```text
+impressione_flutter/
+├── pubspec.yaml
+├── analysis_options.yaml
+└── lib/
+    ├── main.dart
+    ├── core/
+    │   ├── constants/network_constants.dart # Porta (53317), Multicast (224.0.0.167) e constantes
+    │   ├── theme/app_theme.dart               # Design System escuro/claro estilo Compose Samples
+    │   └── utils/logger_service.dart          # Stream/histórico de logs em memória para a UI
+    ├── data/
+    │   └── models/
+    │       ├── device_model.dart              # Entidade Device (IP, porta, alias, impressoras)
+    │       ├── received_file.dart             # Metadados de arquivos recebidos na sessão
+    │       └── transfer_session.dart          # Sessão e tokens de handshake /prepare-upload
+    ├── services/
+    │   ├── discovery_service.dart             # RawDatagramSocket Multicast UDP + varredura /24
+    │   ├── server_service.dart                # Servidor HTTP LocalSend v2 + endpoints Impressione
+    │   ├── client_transfer_service.dart       # Upload de arquivos com fallback e consulta de impressoras
+    │   └── print_service.dart                 # Despacho de impressão multiplataforma (package:printing)
+    └── ui/
+        ├── view_models/app_view_model.dart    # Estado reativo MVVM (ChangeNotifier)
+        ├── widgets/
+        │   ├── compose_card.dart
+        │   ├── device_card.dart
+        │   └── status_chip.dart
+        └── views/
+            ├── home_screen.dart               # Layout adaptativo (NavigationRail / NavigationBar)
+            ├── send_tab_view.dart             # Envio de arquivos e seleção de impressora remota
+            ├── receive_tab_view.dart          # Histórico e ação sobre arquivos recebidos
+            ├── settings_tab_view.dart         # Controle do servidor, impressora local e automações
+            └── devices_logs_tab_view.dart     # Dispositivos descobertos e logs ao vivo
+```
 
 ### 2.1. Núcleo de Descoberta de Rede (Multicast UDP & Varredura)
 - **Porta padrão:** `53317`
 - **Endereço Multicast:** `224.0.0.167`
-- **Listener:** Socket UDP com `IP_ADD_MEMBERSHIP`, ouvindo mensagens em formato JSON de outros nós LocalSend.
-- **Heartbeat:** Thread que emite anúncios periódicos a cada 25 segundos para manter os nós vivos na lista.
-- **Subnet Sweep:** Mecanismo de fallback que varre a sub-rede `/24` disparando requisições HTTP rápidas em paralelo (`ThreadPoolExecutor`) caso o multicast esteja bloqueado pelo roteador.
+- **Implementação:** [`discovery_service.dart`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/lib/services/discovery_service.dart) usa `RawDatagramSocket` para ouvir anúncios JSON de nós LocalSend, emite anúncios periódicos e realiza varredura da sub-rede `/24` como fallback.
 
-### 2.2. Servidor HTTP Flask (LocalSend Protocol v2)
-- Roda em porta dinâmica (tentando `53317`, `53318`, `53319`, `53320`, `5050`).
+### 2.2. Servidor HTTP (LocalSend Protocol v2)
+- Implementado em [`server_service.dart`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/lib/services/server_service.dart) com `HttpServer` (`dart:io`), tentando portas disponíveis a partir da `53317`.
 - **Rotas principais:**
   - `GET /api/localsend/v2/info` e `GET /api/localsend/v1/info`: Metadados do dispositivo, impressoras disponíveis e flag `is_impressione: true`.
-  - `POST /api/localsend/v2/register`: Registro manual de nós na rede.
-  - `POST /api/localsend/v2/prepare-upload`: Handshake do LocalSend. Gera `sessionId` e tokens de arquivos individuais.
-  - `POST /api/localsend/v2/upload`: Recebimento de binário por streaming ou multipart. Salva em `temp_print/` e dispara impressão física imediata se `AUTO_PRINT_ENABLED` for verdadeiro.
+  - `POST /api/localsend/v2/register`: Registro de nós na rede.
+  - `POST /api/localsend/v2/prepare-upload`: Handshake do LocalSend, gerando `sessionId` e tokens por arquivo.
+  - `POST /api/localsend/v2/upload`: Recebimento de arquivos em diretório temporário, registro na aba de recebidos e impressão automática se habilitada.
   - `POST /api/localsend/v2/cancel`: Cancelamento de sessão.
-  - `POST /print` e `GET /printers`: Endpoints de retrocompatibilidade direta do Impressione.
+  - `POST /print` e `GET /printers`: Endpoints diretos do Impressione para retrocompatibilidade com clientes da rede.
 
-### 2.3. Motor de Impressão Nativo
-- **Windows:**
-  - PDFs: Rasterização página por página a 300 DPI utilizando **PyMuPDF (`fitz`)**, desenhando o mapa de bits diretamente no Device Context (`win32ui.CreatePrinterDC`) da impressora selecionada via `win32print`.
-  - Imagens: Carregamento via **Pillow**, rotação automática para otimizar orientação de folha (retrato/paisagem) e envio ao DC.
-  - Fallback: ShellExecute com verbo `"print"` via `os.startfile`.
-- **Linux e macOS:**
-  - Utilização do comando nativo `lp` com argumento `-d <impressora>` e fallback para `lpr -P <impressora>`.
-
-### 2.4. Interface Gráfica e Concorrência (PySide6)
-- **Regra de Ouro:** **NUNCA execute chamadas de rede ou I/O de impressão na thread principal da interface.**
-- Todas as operações pesadas utilizam `QThread` (`TransferWorker`, `PrinterFetchWorker`) comunicando-se com a UI estritamente através de `Signal` do Qt.
+### 2.3. Motor de Impressão Multiplataforma
+- Implementado em [`print_service.dart`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/lib/services/print_service.dart) utilizando `package:printing` e `package:pdf` para listagem de impressoras e impressão direta de PDFs, imagens e textos.
 
 ---
 
-## 📐 3. Regras para Agentes ao Modificar Código Python
+## 🔧 3. Scripts de Ambiente, Execução e Compilação (Raiz)
 
-1. **Preservar a retrocompatibilidade:** Ao tocar nas rotas da API, certifique-se de que tanto o aplicativo oficial do LocalSend quanto os nós legados do Impressione continuem funcionando.
-2. **Manter estilos consistentes:** A folha de estilo `MODERN_STYLESHEET` deve ser respeitada em novos diálogos e botões.
-3. **Tratamento de exceções e logs:** Toda operação deve invocar `add_log(mensagem)` para auditoria na aba de logs e evitar falhas não tratadas que derrubem o servidor Flask.
-4. **Limpeza de arquivos:** Sempre respeitar a flag `DELETE_AFTER_PRINT` ao processar itens em `temp_print/`.
-
----
-
-## 🎯 4. Plano Estratégico de Migração para Flutter
-
-A migração para **Flutter (Dart)** é o objetivo de evolução de longo prazo da aplicação. O próprio **LocalSend oficial** é construído em Flutter, tornando esta transição natural e altamente benéfica.
-
-### 4.1. Vantagens da Migração
-| Aspecto | Python / PySide6 (Atual) | Flutter / Dart (Alvo) |
-| :--- | :--- | :--- |
-| **Consumo de Memória** | ~120 - 180 MB | ~35 - 55 MB |
-| **Inicialização** | Lenta (PyInstaller extrai arquivos em `%TEMP%`) | Instantânea (Código de máquina nativo AOT) |
-| **Falso Positivo de Antivírus** | Comum com PyInstaller | Praticamente nulo com compilação nativa C++/Dart |
-| **Distribuição Mobile** | Inviável | Direto para APK (Android) e IPA (iOS) |
-| **Bandeja do Sistema (Tray)** | Requer libs adicionais | Suporte nativo com `tray_manager` e `window_manager` |
+- [`bootstrap.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/bootstrap.py): Detecta/instala o Flutter SDK (`.local-tools/flutter` ou global), verifica toolchains nativos (`doctor`), gera runners ausentes e executa `flutter pub get` / `flutter run`.
+- [`dev-setup.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/dev-setup.py): Prepara e diagnostica o ambiente de desenvolvimento Flutter.
+- [`build.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/build.py): Script de compilação Flutter (`windows`, `linux`, `macos`, `apk`, `appbundle`).
+- [`install-flutter.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/install-flutter.bat) / [`install-flutter.ps1`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/install-flutter.ps1): Instalação automatizada do Flutter SDK no Windows.
+- [`run-windows.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.bat) / [`run-windows.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.py): Launcher rápido para Windows.
+- [`run-linux.sh`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-linux.sh) / [`run-linux.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-linux.py): Launcher rápido para Linux.
 
 ---
 
-### 4.2. Arquitetura Alvo em Flutter
+## 📌 4. Checklist para Agentes ao Executar Tarefas
 
-```text
-impressione_flutter/
-├── lib/
-│   ├── main.dart                          # Inicialização do app, tema e injeção de dependências
-│   ├── core/
-│   │   ├── constants/network_constants.dart # Portas (53317), Multicast (224.0.0.167)
-│   │   ├── security/tls_manager.dart        # Geração e parsing de certificados autoassinados
-│   │   └── utils/logger_service.dart        # Stream de logs em memória para a UI
-│   ├── features/
-│   │   ├── discovery/
-│   │   │   ├── data/multicast_listener.dart # RawDatagramSocket para ouvir pacotes UDP
-│   │   │   ├── data/beacon_broadcaster.dart # Disparo periódico de anúncios UDP
-│   │   │   └── domain/device_model.dart     # Entidade Device (IP, Porta, Alias, etc.)
-│   │   ├── server/
-│   │   │   ├── server_service.dart          # Shelf HTTP/HTTPS Server
-│   │   │   └── routes/localsend_routes.dart # Handshake, /upload, /info, /register
-│   │   ├── client/
-│   │   │   └── client_transfer_service.dart # Upload multipart/stream com Dio/Http
-│   │   ├── printing/
-│   │   │   ├── printing_service.dart        # Interface abstrata de impressão
-│   │   │   ├── windows_spooler.dart         # Implementação Win32 Spooler (package:win32 ou FFI)
-│   │   │   └── cups_spooler.dart            # Implementação Linux/macOS via Process.run
-│   │   └── ui/
-│   │       ├── screens/home_screen.dart     # Abas principais (Envio, Servidor, Logs)
-│   │       ├── widgets/device_card.dart     # Card visual de seleção de impressora/dispositivo
-│   │       └── state/app_state.dart         # Gerenciamento de estado (Riverpod)
-```
-
----
-
-### 4.3. Pacotes Recomendados do Ecossistema Dart/Flutter
-
-1. **Servidor HTTP e Rede:**
-   - `shelf`: Servidor web modular e robusto em Dart puro.
-   - `shelf_router`: Roteamento simplificado para endpoints REST.
-   - `dio`: Cliente HTTP com suporte a progresso de upload em streams.
-   - `dart:io` (`RawDatagramSocket`): Suporte de baixo nível a Multicast UDP e broadcast.
-2. **Criptografia e TLS:**
-   - `basic_utils` ou `pointycastle`: Geração de chaves RSA e certificados X.509 em memória.
-   - `SecurityContext` nativo do `dart:io` para prover HTTPS no servidor `shelf`.
-3. **Impressão e Manipulação de Documentos:**
-   - `printing`: Pacote oficial e maduro para listagem de impressoras e despacho de PDFs no Windows, Linux, macOS, Android e iOS.
-   - `pdf`: Criação e manipulação de documentos PDF em Dart puro.
-   - `win32` (Opcional, para automações de baixo nível na fila do Spooler do Windows via FFI).
-4. **Gerenciamento de Janela e Sistema:**
-   - `window_manager`: Controle de tamanho mínimo, maximização e ocultação de janela.
-   - `tray_manager`: Ícone na bandeja do sistema (system tray) para rodar silencioso em background.
-   - `launch_at_startup`: Configuração automática de autostart no Windows, Linux e macOS.
-5. **Gerenciamento de Estado:**
-   - `flutter_riverpod`: Estado reativo, assíncrono e desacoplado.
-
----
-
-### 4.4. Fases de Execução da Migração
-
-#### 🔹 Fase 1: Scaffold do Projeto e Estrutura Básica
-- Criar o projeto Flutter: `flutter create --org com.impressione --platforms=windows,linux,macos,android impressione_app`.
-- Configurar dependências essenciais no `pubspec.yaml`.
-- Desenhar a interface base com tema claro/escuro moderno em Material 3 / Fluent UI.
-
-#### 🔹 Fase 2: Implementação do Protocolo LocalSend em Dart Puro
-- Portar a lógica do `LocalSendDiscovery` para uma classe Dart assíncrona utilizando `RawDatagramSocket`.
-- Criar o servidor `shelf` escutando em `53317` e implementar as rotas `/api/localsend/v2/info`, `/register`, `/prepare-upload` e `/upload`.
-- Validar a interoperabilidade com um dispositivo executando o app oficial do LocalSend.
-
-#### 🔹 Fase 3: Motor de Impressão Multiplataforma
-- Integrar a listagem de impressoras com o plugin `printing` (`Printing.listPrinters()`).
-- Implementar o despacho de impressão direto para a impressora padrão ou selecionada (`Printing.directPrintPdf()`).
-- Validar suporte a imagens e conversão dinâmica de arquivos de texto.
-
-#### 🔹 Fase 4: Integração Completa da Interface
-- Aba de Envio: Seletor de arquivos (`file_picker`), dropdown de dispositivos descobertos e botão de disparo com barra de progresso.
-- Aba de Configurações: Seleção de impressora física, switches para ativação de servidor e impressão automática.
-- Aba de Logs: Painel com auto-scroll consumindo um `StreamProvider` de eventos do sistema.
-
-#### 🔹 Fase 5: Recursos de Desktop e Background
-- Implementar inicialização minimizada na bandeja do sistema (`tray_manager`).
-- Integrar inicialização com o sistema via `launch_at_startup`.
-- Testar compilação de instalador nativo com Inno Setup para Windows.
-
----
-
-## 📌 5. Checklist para Agentes ao Executar Tarefas
-
-- [ ] Verificar se as alterações não quebram o contrato do protocolo LocalSend v2.
-- [ ] Confirmar que sockets de rede fecham corretamente no encerramento da aplicação.
-- [ ] Garantir que caminhos de arquivos temporários (`temp_print/`) usem `os.path.abspath` ou equivalente cross-platform.
-- [ ] Atualizar este arquivo e o [README.md](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/README.md) se novos endpoints ou dependências forem adicionados.
+- [ ] Verificar se alterações no servidor ou cliente mantêm compatibilidade com o contrato do protocolo **LocalSend v2**.
+- [ ] Confirmar que sockets de rede (`RawDatagramSocket`, `HttpServer`) fecham corretamente no encerramento/dispose.
+- [ ] Não bloquear a thread de UI do Flutter com operações síncronas pesadas de I/O ou rede.
+- [ ] Executar `flutter analyze` (e testes aplicáveis em `impressione_flutter/`) após alterações no código Dart.
+- [ ] Atualizar este arquivo, [README.md](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/README.md) e [estrutura.txt](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/estrutura.txt) se novos endpoints, scripts ou arquivos forem adicionados.

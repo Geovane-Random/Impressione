@@ -1,18 +1,20 @@
 Impressione/
-├── dev-setup.py        # Preparador unificado do ambiente (Python + Flutter + Diagnósticos)
-├── bootstrap.py        # Automação e instalador do ambiente Flutter (detecta, clona SDK e configura)
-├── run-windows.py      # Launcher inteligente para Windows (configura e executa no desktop)
-├── run-windows.bat     # Executável de duplo clique para Windows
-├── run-linux.py        # Launcher inteligente para Linux
-├── run-linux.sh        # Executável de terminal para Linux
-├── build.py            # Script híbrido para compilar executável Python standalone
-├── requirements.txt    # Dependências do Python centralizadas
-├── app.py              # Versão Python original (GUI PySide6 + Servidor Flask + LocalSend Protocol)
-├── README.md           # Documentação completa do projeto
-├── AGENTS.md           # Diretrizes para agentes de IA e manual técnico
-├── .aiignore           # Padrões de exclusão de contexto para IA
-├── .gitignore          # Padrões de exclusão para o Git
-└── impressione_flutter/ # Versão nativa multiplataforma (Flutter / Dart + Compose Style)
+├── bootstrap.py          # Automação e instalador do ambiente Flutter (detecta, clona SDK e configura)
+├── build.py              # Script automatizado de compilação Flutter (Windows, Linux, macOS, Android)
+├── dev-setup.py          # Preparador do ambiente de desenvolvimento Flutter e diagnósticos
+├── install-flutter.bat   # Instalador rápido do Flutter SDK no Windows
+├── install-flutter.ps1   # Script PowerShell de instalação e PATH do Flutter SDK
+├── run-windows.py        # Launcher inteligente para Windows (configura e executa no desktop)
+├── run-windows.bat       # Executável de duplo clique para Windows
+├── run-linux.py          # Launcher inteligente para Linux
+├── run-linux.sh          # Executável de terminal para Linux
+├── visual-sdk            # Script auxiliar PowerShell para PATH do Flutter e diagnóstico C++
+├── README.md             # Documentação completa do projeto
+├── AGENTS.md             # Diretrizes técnicas e arquiteturais para agentes de IA
+├── estrutura.txt         # Mapa da estrutura de arquivos do repositório
+├── .aiignore             # Padrões de exclusão de contexto para IA
+├── .gitignore            # Padrões de exclusão para o Git
+└── impressione_flutter/  # Aplicação principal multiplataforma (Flutter / Dart)
     ├── pubspec.yaml
     ├── analysis_options.yaml
     ├── README.md
@@ -26,6 +28,7 @@ Impressione/
         │   └── utils/logger_service.dart
         ├── data/models/
         │   ├── device_model.dart
+        │   ├── received_file.dart
         │   └── transfer_session.dart
         ├── services/
         │   ├── print_service.dart
@@ -40,6 +43,7 @@ Impressione/
             │   └── status_chip.dart
             └── views/
                 ├── home_screen.dart
+                ├── receive_tab_view.dart
                 ├── send_tab_view.dart
                 ├── settings_tab_view.dart
                 └── devices_logs_tab_view.dart

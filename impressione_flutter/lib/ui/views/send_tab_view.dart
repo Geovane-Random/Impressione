@@ -293,23 +293,29 @@ class SendTabView extends StatelessWidget {
             ),
           )
         else
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: isNarrow ? 600 : 380,
-              mainAxisExtent: 135,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-            ),
-            itemCount: devices.length,
-            itemBuilder: (context, index) {
-              final device = devices[index];
-              final isSelected = viewModel.selectedDevice?.id == device.id;
-              return DeviceCard(
-                device: device,
-                isSelected: isSelected,
-                onSelect: () => viewModel.selectDevice(isSelected ? null : device),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              const spacing = 12.0;
+              final maxCrossAxis = isNarrow ? 600.0 : 380.0;
+              final columns =
+                  (constraints.maxWidth / (maxCrossAxis + spacing)).ceil().clamp(1, 4);
+              final cardWidth =
+                  (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: devices.map((device) {
+                  final isSelected = viewModel.selectedDevice?.id == device.id;
+                  return SizedBox(
+                    width: cardWidth,
+                    child: DeviceCard(
+                      device: device,
+                      isSelected: isSelected,
+                      onSelect: () => viewModel.selectDevice(isSelected ? null : device),
+                    ),
+                  );
+                }).toList(),
               );
             },
           ),
@@ -370,15 +376,14 @@ class SendTabView extends StatelessWidget {
                     child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                   )
                 : const Icon(Icons.send_rounded),
-            label: Flexible(
-              child: Text(
-                isSending
-                    ? 'Transferindo...'
-                    : (viewModel.selectedDevice == null
-                        ? 'Selecione um nó de destino para enviar'
-                        : 'Enviar para ${viewModel.selectedDevice!.alias}'),
-                overflow: TextOverflow.ellipsis,
-              ),
+            label: Text(
+              isSending
+                  ? 'Transferindo...'
+                  : (viewModel.selectedDevice == null
+                      ? 'Selecione um nó de destino para enviar'
+                      : 'Enviar para ${viewModel.selectedDevice!.alias}'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
