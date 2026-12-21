@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE).
+// Network/discovery protocol constants adapted from LocalSend (Apache 2.0)
+// for local-network printing in Impressione 1.0 LTS.
+
 class NetworkConstants {
   // Portas dedicadas do Impressione (isolado do 53317 do LocalSend oficial)
   static const int impressionePort = 53388;

@@ -7,6 +7,7 @@
 ## 📌 1. Visão Geral do Projeto
 
 - **Nome:** Impressione 1.0 LTS
+- **Licença:** Apache License, Version 2.0 ([`LICENSE`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/LICENSE) e [`NOTICE`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/NOTICE) na raiz, com atribuição ao LocalSend).
 - **Objetivo:** Servidor e cliente de impressão em rede local compatível com o ecossistema **LocalSend (Protocolo v2)**.
 - **Arquitetura Atual:** Aplicação nativa multiplataforma em **Flutter (Dart)** localizada em [`impressione_flutter/`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter), suportada por scripts de automação, bootstrap de ambiente e compilação na raiz do repositório.
 - **Alvos Suportados:** Desktop (Windows, Linux, macOS) e Mobile (Android).
@@ -80,6 +81,7 @@ impressione_flutter/
 - [`install-flutter.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/install-flutter.bat) / [`install-flutter.ps1`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/install-flutter.ps1): Instalação automatizada do Flutter SDK no Windows.
 - [`run-windows.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.bat) / [`run-windows.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.py): Launcher rápido para Windows.
 - [`run-linux.sh`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-linux.sh) / [`run-linux.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-linux.py): Launcher rápido para Linux.
+- [`impressione_flutter/tool/generate_icons.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/tool/generate_icons.py): Regenera os ícones multiplataforma (Android, Windows, Linux, macOS, iOS e Web) a partir de [`app_icon.svg`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/assets/icons/app_icon.svg).
 
 ---
 

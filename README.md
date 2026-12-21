@@ -46,6 +46,8 @@ Impressione/
 ├── run-linux.sh          # Executável de terminal para Linux
 ├── visual-sdk            # Script auxiliar PowerShell para PATH do Flutter e flutter doctor
 ├── AGENTS.md             # Diretrizes técnicas e arquiteturais para agentes de IA
+├── LICENSE               # Texto oficial da Apache License, Version 2.0
+├── NOTICE                # Avisos de atribuição (incluindo LocalSend - Apache 2.0)
 ├── estrutura.txt         # Mapa detalhado de arquivos do repositório
 └── README.md             # Esta documentação
 ```
@@ -126,7 +128,9 @@ Consulte também o [README do Flutter](file:///c:/Users/pichau/Desktop/Impressio
 
 ---
 
-## 📄 Licença
+## 📄 Licença e Créditos
 
-Desenvolvido para uso pessoal e comercial em automação de impressão em rede local. Distribuído sob a licença MIT.
-Créditos ao projeto localsend pelo protocolo de rede.
+Este projeto (Copyright 2026 [Geovane-Random](https://github.com/Geovane-Random)) é distribuído sob a **[Apache License, Version 2.0](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/LICENSE)**. Consulte o arquivo [NOTICE](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/NOTICE) para os avisos completos de atribuição.
+
+- **Créditos ao LocalSend:** A camada de rede, descoberta via Multicast UDP e compatibilidade com o protocolo v2 é inspirada/adaptada do projeto [LocalSend](https://github.com/localsend/localsend) (Apache License 2.0), adaptada pelo **Impressione** para fluxos de impressão em rede local (portas/multicast isolados, metadados de impressoras e despacho manual/automático).
+- **Licenças de dependências:** Dentro do aplicativo Flutter, acesse **Configurações → Sobre e Licenças → Ver Licenças e Avisos** para consultar a licença do Impressione, a atribuição ao LocalSend e todas as licenças das dependências Dart/Flutter. No terminal, você também pode inspecionar a árvore de dependências com `cd impressione_flutter && dart pub deps`.

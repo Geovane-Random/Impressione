@@ -11,6 +11,8 @@ Impressione/
 ├── visual-sdk            # Script auxiliar PowerShell para PATH do Flutter e diagnóstico C++
 ├── README.md             # Documentação completa do projeto
 ├── AGENTS.md             # Diretrizes técnicas e arquiteturais para agentes de IA
+├── LICENSE               # Texto oficial da Apache License, Version 2.0
+├── NOTICE                # Avisos de atribuição (incluindo LocalSend - Apache 2.0)
 ├── estrutura.txt         # Mapa da estrutura de arquivos do repositório
 ├── .aiignore             # Padrões de exclusão de contexto para IA
 ├── .gitignore            # Padrões de exclusão para o Git
@@ -18,8 +20,23 @@ Impressione/
     ├── pubspec.yaml
     ├── analysis_options.yaml
     ├── README.md
+    ├── assets/icons/
+    │   ├── app_icon.svg                # Ícone vetorial oficial (claro/escuro)
+    │   ├── app_icon_256.png            # Ícone usado na UI do app
+    │   ├── ios_AppIcon.appiconset/     # Conjunto pronto para iOS (runner ainda não criado)
+    │   └── web/                        # Conjunto pronto para Web (runner ainda não criado)
+    ├── tool/
+    │   └── generate_icons.py           # Gerador multiplataforma a partir de app_icon.svg
     ├── android/
-    │   └── app/src/main/AndroidManifest.xml
+    │   └── app/src/main/
+    │       ├── AndroidManifest.xml
+    │       └── res/                    # Ícones legados, round, adaptive e monochrome
+    ├── windows/runner/resources/
+    │   └── app_icon.ico                # Ícone multi-resolução (16..256)
+    ├── linux/runner/resources/
+    │   ├── app_icon.png                # Ícone GTK / bundle Linux (512x512)
+    │   └── com.example.impressione_flutter.desktop
+    ├── macos/Runner/Assets.xcassets/AppIcon.appiconset/
     └── lib/
         ├── main.dart
         ├── core/

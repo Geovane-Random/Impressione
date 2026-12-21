@@ -77,6 +77,10 @@ class _SettingsTabViewState extends State<SettingsTabView> {
 
                   // Card de Identidade
                   _buildIdentityConfig(context, vm),
+                  const SizedBox(height: 16),
+
+                  // Card Sobre e Licenças
+                  _buildAboutConfig(context),
                 ],
               ),
             );
@@ -332,6 +336,94 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   );
                 },
                 child: const Text('Salvar'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAboutConfig(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return ComposeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.info_outline_rounded, color: AppTheme.primaryColor),
+              SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Sobre e Licenças',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Impressione 1.0 LTS (1.0.0+1)',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Distribuído sob a Apache License, Version 2.0.\n'
+            'Camada de rede e descoberta adaptada do LocalSend (Apache 2.0) '
+            'para fluxos de impressão em rede local.',
+            style: TextStyle(
+              fontSize: 13,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () {
+                  showAboutDialog(
+                    context: context,
+                    applicationName: 'Impressione',
+                    applicationVersion: '1.0 LTS (1.0.0+1)',
+                    applicationIcon: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.asset(
+                        'assets/icons/app_icon_256.png',
+                        width: 44,
+                        height: 44,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    applicationLegalese:
+                        'Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\n'
+                        'Licenciado sob Apache License, Version 2.0.\n'
+                        'Camada de rede/descoberta atribuída ao LocalSend (Apache 2.0) '
+                        'e adaptada para impressão em rede local.',
+                  );
+                },
+                icon: const Icon(Icons.info_rounded, size: 18),
+                label: const Text('Sobre o App'),
+              ),
+              ElevatedButton.icon(
+                onPressed: () {
+                  showLicensePage(
+                    context: context,
+                    applicationName: 'Impressione',
+                    applicationVersion: '1.0 LTS (1.0.0+1)',
+                    applicationLegalese:
+                        'Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\n'
+                        'Licenciado sob Apache License, Version 2.0.\n'
+                        'Consulte LICENSE e NOTICE na raiz do repositório para os termos '
+                        'completos e atribuição ao LocalSend (Apache 2.0).',
+                  );
+                },
+                icon: const Icon(Icons.description_outlined, size: 18),
+                label: const Text('Ver Licenças e Avisos'),
               ),
             ],
           ),

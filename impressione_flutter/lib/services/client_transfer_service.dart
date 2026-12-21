@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE).
+// HTTP upload client compatible with LocalSend Protocol v2 (Apache 2.0), adapted
+// for remote print job submission in Impressione 1.0 LTS.
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

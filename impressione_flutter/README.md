@@ -77,3 +77,11 @@ impressione_flutter/
 │           └── devices_logs_tab_view.dart     # Terminal de auditoria ao vivo
 └── pubspec.yaml
 ```
+
+---
+
+## 📄 Licença e Créditos
+
+Este aplicativo integra o repositório **Impressione 1.0 LTS** e é distribuído sob a **[Apache License, Version 2.0](../LICENSE)**. Veja [NOTICE](../NOTICE) para a atribuição da camada de rede e descoberta ao projeto [LocalSend](https://github.com/localsend/localsend) (Apache 2.0), adaptada para impressão em rede local.
+
+Na interface do aplicativo, acesse **Configurações → Sobre e Licenças** para abrir a tela nativa de licenças do Flutter (`LicensePage`) com o aviso do Impressione, a atribuição ao LocalSend e as licenças de todas as dependências de pacotes.

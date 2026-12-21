@@ -1,3 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE).
+// HTTP server compatible with LocalSend Protocol v2 (Apache 2.0), adapted
+// for local-network print job reception and dispatch in Impressione 1.0 LTS.
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';

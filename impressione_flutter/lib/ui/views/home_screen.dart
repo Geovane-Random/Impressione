@@ -53,16 +53,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppTheme.primaryColor,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Icon(
-                                Icons.print_rounded,
-                                color: Colors.white,
-                                size: 24,
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.asset(
+                                'assets/icons/app_icon_256.png',
+                                width: 40,
+                                height: 40,
+                                fit: BoxFit.cover,
                               ),
                             ),
                             if (constraints.maxWidth >= 960) ...[
@@ -152,13 +149,14 @@ class _HomeScreenState extends State<HomeScreen> {
               appBar: AppBar(
                 title: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryColor,
-                        borderRadius: BorderRadius.circular(8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(7),
+                      child: Image.asset(
+                        'assets/icons/app_icon_256.png',
+                        width: 30,
+                        height: 30,
+                        fit: BoxFit.cover,
                       ),
-                      child: const Icon(Icons.print_rounded, color: Colors.white, size: 18),
                     ),
                     const SizedBox(width: 8),
                     const Text('Impressione', style: TextStyle(fontWeight: FontWeight.w800)),

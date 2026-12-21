@@ -6,6 +6,7 @@ import 'package:impressione_flutter/core/constants/network_constants.dart';
 import 'package:impressione_flutter/services/settings_service.dart';
 import 'package:impressione_flutter/ui/view_models/app_view_model.dart';
 import 'package:impressione_flutter/ui/views/send_tab_view.dart';
+import 'package:impressione_flutter/ui/views/settings_tab_view.dart';
 import 'package:impressione_flutter/ui/widgets/device_card.dart';
 
 void main() {
@@ -114,5 +115,33 @@ void main() {
     expect(loaded.autoPrint, false);
     expect(loaded.deleteAfterPrint, true);
     expect(loaded.serverEnabled, false);
+  });
+
+  testWidgets('SettingsTabView shows Apache 2.0 license, LocalSend credit, and opens LicensePage',
+      (WidgetTester tester) async {
+    final vm = AppViewModel();
+    await tester.binding.setSurfaceSize(const Size(900, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SettingsTabView(viewModel: vm),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Sobre e Licenças'), findsOneWidget);
+    expect(find.textContaining('Apache License, Version 2.0'), findsOneWidget);
+    expect(find.textContaining('LocalSend'), findsWidgets);
+
+    final licensesButton = find.text('Ver Licenças e Avisos');
+    await tester.ensureVisible(licensesButton);
+    await tester.tap(licensesButton);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LicensePage), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
