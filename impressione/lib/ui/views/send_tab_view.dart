@@ -420,10 +420,32 @@ class _SendTabViewState extends State<SendTabView> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      subtitle: Text(
-                        '$sizeKb KB • ${file.path}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$sizeKb KB • ${file.path}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          FutureBuilder<int?>(
+                            future: viewModel.pageCountForFile(file),
+                            builder: (context, snapshot) {
+                              if (snapshot.hasError) {
+                                return const Text('Páginas: indisponível');
+                              }
+                              if (snapshot.connectionState !=
+                                  ConnectionState.done) {
+                                return const Text('Contando páginas...');
+                              }
+                              final count = snapshot.data;
+                              if (count == null) return const SizedBox.shrink();
+                              return Text(
+                                '$count ${count == 1 ? 'página' : 'páginas'}',
+                              );
+                            },
+                          ),
+                        ],
                       ),
                       trailing: IconButton(
                         icon: const Icon(Icons.close_rounded, size: 18),

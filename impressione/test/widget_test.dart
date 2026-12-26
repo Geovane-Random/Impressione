@@ -131,6 +131,13 @@ void main() {
     expect(portrait.height, greaterThan(portrait.width));
   });
 
+  test('page count recognizes images and skips unsupported formats', () async {
+    final printService = PrintService();
+
+    expect(await printService.countPages(File('photo.jpg')), 1);
+    expect(await printService.countPages(File('notes.txt')), isNull);
+  });
+
   test('print settings parse explicit page ranges and preserve sender options',
       () {
     const options = PrintJobOptions(

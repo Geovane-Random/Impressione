@@ -54,6 +54,7 @@ class AppViewModel extends ChangeNotifier {
   DeviceModel? _selectedDevice;
 
   final List<File> _selectedFiles = [];
+  final Map<String, Future<int?>> _pageCountTasks = {};
   bool _isSending = false;
   double _transferProgress = 0.0;
   String _transferStatus = '';
@@ -75,6 +76,8 @@ class AppViewModel extends ChangeNotifier {
   List<DeviceModel> get discoveredDevices => _discoveredDevices;
   DeviceModel? get selectedDevice => _selectedDevice;
   List<File> get selectedFiles => List.unmodifiable(_selectedFiles);
+  Future<int?> pageCountForFile(File file) => _pageCountTasks.putIfAbsent(
+      file.path, () => _printService.countPages(file));
   bool get isSending => _isSending;
   double get transferProgress => _transferProgress;
   String get transferStatus => _transferStatus;

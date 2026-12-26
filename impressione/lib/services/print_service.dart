@@ -61,6 +61,31 @@ class PrintService {
     }
   }
 
+  Future<int?> countPages(File file) async {
+    final ext = p.extension(file.path).toLowerCase();
+    if (['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'].contains(ext)) {
+      return 1;
+    }
+    if (ext != '.pdf') return null;
+
+    try {
+      final bytes = await file.readAsBytes();
+      var pageCount = 0;
+      await for (final _ in Printing.raster(bytes, dpi: 1)) {
+        pageCount++;
+      }
+      if (pageCount == 0) {
+        throw const FormatException('O PDF não contém páginas.');
+      }
+      return pageCount;
+    } catch (error) {
+      _logger.log(
+          'Não foi possível contar as páginas de "${p.basename(file.path)}": $error',
+          isError: true);
+      rethrow;
+    }
+  }
+
   Future<bool> printFile(
     File file, {
     String? printerName,
