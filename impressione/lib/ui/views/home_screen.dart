@@ -1,5 +1,8 @@
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/models/received_file.dart';
 import '../view_models/app_view_model.dart';
 import '../widgets/status_chip.dart';
 import 'devices_logs_tab_view.dart';
@@ -16,8 +19,154 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
+  final Queue<ReceivedFile> _pendingFileNotices = Queue<ReceivedFile>();
+  final Set<String> _knownReceivedPaths = {};
+  ReceivedFile? _showingNotice;
+  Object? _showingNoticeToken;
+  bool _isAppResumed = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _isAppResumed =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed ||
+            WidgetsBinding.instance.lifecycleState == null;
+    _rememberReceivedFiles(widget.viewModel);
+    widget.viewModel.addListener(_onViewModelChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.viewModel == widget.viewModel) return;
+    oldWidget.viewModel.removeListener(_onViewModelChanged);
+    ScaffoldMessenger.maybeOf(context)?.removeCurrentSnackBar();
+    _showingNotice = null;
+    _showingNoticeToken = null;
+    _pendingFileNotices.clear();
+    _knownReceivedPaths.clear();
+    _rememberReceivedFiles(widget.viewModel);
+    widget.viewModel.addListener(_onViewModelChanged);
+  }
+
+  void _rememberReceivedFiles(AppViewModel viewModel) {
+    _knownReceivedPaths
+        .addAll(viewModel.receivedFiles.map((file) => file.filePath));
+  }
+
+  void _onViewModelChanged() {
+    final newFiles = widget.viewModel.receivedFiles
+        .where((file) => _knownReceivedPaths.add(file.filePath))
+        .toList()
+        .reversed;
+    _pendingFileNotices.addAll(newFiles);
+    _scheduleNextNotice();
+  }
+
+  void _scheduleNextNotice() {
+    if (!_isAppResumed || !mounted || _pendingFileNotices.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showNextNotice());
+  }
+
+  void _showNextNotice() {
+    if (!_isAppResumed ||
+        !mounted ||
+        _showingNotice != null ||
+        _pendingFileNotices.isEmpty) {
+      return;
+    }
+
+    final file = _pendingFileNotices.removeFirst();
+    final token = Object();
+    _showingNotice = file;
+    _showingNoticeToken = token;
+    final colorScheme = Theme.of(context).colorScheme;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) {
+      _pendingFileNotices.addFirst(file);
+      _showingNotice = null;
+      _showingNoticeToken = null;
+      return;
+    }
+
+    messenger
+        .showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 6),
+            backgroundColor: colorScheme.surface,
+            content: Row(
+              children: [
+                Icon(Icons.mark_email_unread_rounded,
+                    color: colorScheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Arquivo recebido',
+                        style: TextStyle(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        '${file.fileName} • ${file.senderAlias}',
+                        style: TextStyle(color: colorScheme.onSurface),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            action: SnackBarAction(
+              label: 'VER',
+              textColor: colorScheme.primary,
+              onPressed: () => setState(() => _currentIndex = 1),
+            ),
+          ),
+        )
+        .closed
+        .then((_) {
+      if (!mounted || !identical(_showingNoticeToken, token)) return;
+      _showingNotice = null;
+      _showingNoticeToken = null;
+      _scheduleNextNotice();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final resumed = state == AppLifecycleState.resumed;
+    if (_isAppResumed == resumed) return;
+    _isAppResumed = resumed;
+
+    if (!resumed) {
+      final showingNotice = _showingNotice;
+      if (showingNotice != null) {
+        _pendingFileNotices.addFirst(showingNotice);
+        _showingNotice = null;
+        _showingNoticeToken = null;
+        ScaffoldMessenger.maybeOf(context)?.removeCurrentSnackBar();
+      }
+    } else {
+      _scheduleNextNotice();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.viewModel.removeListener(_onViewModelChanged);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -29,6 +29,7 @@ Ele adota nativamente o **Protocolo LocalSend v2**, permitindo que:
 - **🔄 Modo Duplo & Fila de Recebimento:**
   - **Servidor:** Aguarda conexões na rede local, recebe arquivos na aba *Recebidos* e despacha documentos para a impressora selecionada quando a impressão automática está ativa.
   - **Cliente:** Seleciona arquivos locais, consulta impressoras da máquina remota e dispara jobs de impressão com acompanhamento em tempo real.
+  - **Avisos de recebimento:** Exibe um mini popup dentro do app com o nome do arquivo e remetente, sem restaurar uma janela minimizada; avisos pendentes aparecem quando o app volta a ficar ativo.
 - **📤 Compartilhamento no Android:** Receba documentos de outros aplicativos pelo menu **Compartilhar com**; os arquivos aparecem na lista da aba **Enviar** para escolher o destino na rede.
 
 ---
