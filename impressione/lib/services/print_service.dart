@@ -38,6 +38,12 @@ class PrintService {
   }
 
   Future<List<Printer>> getAvailablePrinters() async {
+    if (Platform.isAndroid) {
+      _logger.log(
+          'No Android, as impressoras são gerenciadas pelo serviço de impressão do sistema.');
+      return [];
+    }
+
     try {
       final printers = await Printing.listPrinters();
       _logger.log('Detectadas ${printers.length} impressoras no sistema.');
@@ -145,7 +151,7 @@ class PrintService {
       }
 
       late final bool success;
-      if (direct) {
+      if (direct && !Platform.isAndroid) {
         final printers = await Printing.listPrinters();
         Printer? targetPrinter;
         if (printerName != null && printerName.isNotEmpty) {
@@ -174,8 +180,9 @@ class PrintService {
           name: p.basename(file.path),
         );
       } else {
-        _logger.log(
-            'Abrindo pré-visualização de impressão para "${p.basename(file.path)}"...');
+        _logger.log(direct
+            ? 'Abrindo o seletor de impressoras do Android para "${p.basename(file.path)}"...'
+            : 'Abrindo pré-visualização de impressão para "${p.basename(file.path)}"...');
         success = await Printing.layoutPdf(
           format: pageFormat,
           onLayout: (_) async => pdfBytes,

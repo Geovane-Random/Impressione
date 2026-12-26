@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
+import '../../services/printer_settings_service.dart';
 import '../view_models/app_view_model.dart';
 import '../widgets/compose_card.dart';
 import '../widgets/status_chip.dart';
@@ -14,6 +18,10 @@ class SettingsTabView extends StatefulWidget {
 }
 
 class _SettingsTabViewState extends State<SettingsTabView> {
+  static const _androidPrintSettingsChannel =
+      MethodChannel('com.impressione.app/print_settings');
+  final PrinterSettingsService _printerSettingsService =
+      PrinterSettingsService();
   late TextEditingController _aliasController;
 
   @override
@@ -26,6 +34,48 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   void dispose() {
     _aliasController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openPrinterSettings() async {
+    try {
+      if (Platform.isAndroid) {
+        await _androidPrintSettingsChannel
+            .invokeMethod<void>('openPrintSettings');
+      } else {
+        await _printerSettingsService.open();
+      }
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Não foi possível abrir as configurações de impressão: ${error.message ?? error.code}',
+          ),
+        ),
+      );
+    } on ProcessException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Não foi possível abrir as configurações de impressoras: $error',
+          ),
+        ),
+      );
+    } on StateError catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error.message.toString())),
+      );
+    } on MissingPluginException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content:
+              Text('Configurações de impressão não disponíveis neste Android.'),
+        ),
+      );
+    }
   }
 
   @override
@@ -265,13 +315,13 @@ class _SettingsTabViewState extends State<SettingsTabView> {
             ],
           ),
           const SizedBox(height: 16),
-          if (vm.printers.isEmpty)
+          if (vm.printers.isEmpty && !Platform.isAndroid)
             const Text(
               'Nenhuma impressora física detectada no sistema operacional.',
               style: TextStyle(
                   color: AppTheme.accentAmber, fontWeight: FontWeight.w600),
             )
-          else ...[
+          else if (vm.printers.isNotEmpty) ...[
             const Text('Impressora Padrão para Recebimento:',
                 style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -295,6 +345,26 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               },
             ),
           ],
+          if (Platform.isAndroid)
+            const Text(
+              'As impressoras são detectadas e selecionadas pelo diálogo nativo do Android.',
+            ),
+          if (Platform.isAndroid || PrinterSettingsService.isDesktopSupported)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: OutlinedButton.icon(
+                  onPressed: _openPrinterSettings,
+                  icon: const Icon(Icons.settings_outlined, size: 18),
+                  label: Text(
+                    Platform.isAndroid
+                        ? 'Gerenciar serviços de impressão'
+                        : 'Gerenciar impressoras do sistema',
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
