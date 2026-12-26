@@ -9,17 +9,17 @@
 - **Nome:** Impressione 1.0 LTS
 - **Licença:** Apache License, Version 2.0 ([`LICENSE`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/LICENSE) e [`NOTICE`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/NOTICE) na raiz, com atribuição ao LocalSend).
 - **Objetivo:** Servidor e cliente de impressão em rede local compatível com o ecossistema **LocalSend (Protocolo v2)**.
-- **Arquitetura Atual:** Aplicação nativa multiplataforma em **Flutter (Dart)** localizada em [`impressione_flutter/`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter), suportada por scripts de automação, bootstrap de ambiente e compilação na raiz do repositório.
+- **Arquitetura Atual:** Aplicação nativa multiplataforma em **Flutter (Dart)** localizada em [`impressione/`](impressione/), suportada por scripts de automação em [`scripts/`](scripts/) e compilação na raiz do repositório.
 - **Alvos Suportados:** Desktop (Windows, Linux, macOS) e Mobile (Android).
 
 *(Nota: O código legado em Python/PySide6/Flask foi removido, mantendo-se na raiz apenas os scripts de preparação de ambiente, execução e compilação para o projeto Flutter.)*
 
 ---
 
-## 🛠️ 2. Arquitetura do Aplicativo (`impressione_flutter/`)
+## 🛠️ 2. Arquitetura do Aplicativo (`impressione/`)
 
 ```text
-impressione_flutter/
+impressione/
 ├── pubspec.yaml
 ├── analysis_options.yaml
 └── lib/
@@ -56,10 +56,10 @@ impressione_flutter/
 ### 2.1. Núcleo de Descoberta de Rede (Multicast UDP & Varredura)
 - **Porta padrão:** `53317`
 - **Endereço Multicast:** `224.0.0.167`
-- **Implementação:** [`discovery_service.dart`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/lib/services/discovery_service.dart) usa `RawDatagramSocket` para ouvir anúncios JSON de nós LocalSend, emite anúncios periódicos e realiza varredura da sub-rede `/24` como fallback.
+- **Implementação:** [`discovery_service.dart`](impressione/lib/services/discovery_service.dart) usa `RawDatagramSocket` para ouvir anúncios JSON de nós LocalSend, emite anúncios periódicos e realiza varredura da sub-rede `/24` como fallback.
 
 ### 2.2. Servidor HTTP (LocalSend Protocol v2)
-- Implementado em [`server_service.dart`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/lib/services/server_service.dart) com `HttpServer` (`dart:io`), tentando portas disponíveis a partir da `53317`.
+- Implementado em [`server_service.dart`](impressione/lib/services/server_service.dart) com `HttpServer` (`dart:io`), tentando portas disponíveis a partir da `53317`.
 - **Rotas principais:**
   - `GET /api/localsend/v2/info` e `GET /api/localsend/v1/info`: Metadados do dispositivo, impressoras disponíveis e flag `is_impressione: true`.
   - `POST /api/localsend/v2/register`: Registro de nós na rede.
@@ -69,7 +69,7 @@ impressione_flutter/
   - `POST /print` e `GET /printers`: Endpoints diretos do Impressione para retrocompatibilidade com clientes da rede.
 
 ### 2.3. Motor de Impressão Multiplataforma
-- Implementado em [`print_service.dart`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/lib/services/print_service.dart) utilizando `package:printing` e `package:pdf` para listagem de impressoras e impressão direta de PDFs, imagens e textos.
+- Implementado em [`print_service.dart`](impressione/lib/services/print_service.dart) utilizando `package:printing` e `package:pdf` para listagem de impressoras e impressão direta de PDFs, imagens e textos.
 
 ---
 
@@ -81,7 +81,7 @@ impressione_flutter/
 - [`install-flutter.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/install-flutter.bat) / [`install-flutter.ps1`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/install-flutter.ps1): Instalação automatizada do Flutter SDK no Windows.
 - [`run-windows.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.bat) / [`run-windows.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.py): Launcher rápido para Windows.
 - [`run-linux.sh`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-linux.sh) / [`run-linux.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-linux.py): Launcher rápido para Linux.
-- [`impressione_flutter/tool/generate_icons.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/tool/generate_icons.py): Regenera os ícones multiplataforma (Android, Windows, Linux, macOS, iOS e Web) a partir de [`app_icon.svg`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/assets/icons/app_icon.svg).
+- [`impressione/tool/generate_icons.py`](impressione/tool/generate_icons.py): Regenera os ícones multiplataforma (Android, Windows, Linux, macOS, iOS e Web) a partir de [`app_icon.svg`](impressione/assets/icons/app_icon.svg).
 
 ---
 
@@ -90,5 +90,5 @@ impressione_flutter/
 - [ ] Verificar se alterações no servidor ou cliente mantêm compatibilidade com o contrato do protocolo **LocalSend v2**.
 - [ ] Confirmar que sockets de rede (`RawDatagramSocket`, `HttpServer`) fecham corretamente no encerramento/dispose.
 - [ ] Não bloquear a thread de UI do Flutter com operações síncronas pesadas de I/O ou rede.
-- [ ] Executar `flutter analyze` (e testes aplicáveis em `impressione_flutter/`) após alterações no código Dart.
+- [ ] Executar `flutter analyze` (e testes aplicáveis em `impressione/`) após alterações no código Dart.
 - [ ] Atualizar este arquivo, [README.md](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/README.md) e [estrutura.txt](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/estrutura.txt) se novos endpoints, scripts ou arquivos forem adicionados.

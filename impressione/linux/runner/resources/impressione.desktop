@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Impressione
+Comment=Servidor e cliente de impressao em rede local (LocalSend v2)
+Exec=Impressione
+Icon=Impressione
+Terminal=false
+Type=Application
+Categories=Utility;Office;Printing;
+StartupWMClass=com.impressione.app

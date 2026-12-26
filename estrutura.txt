@@ -16,7 +16,8 @@ Impressione/
 ├── estrutura.txt         # Mapa da estrutura de arquivos do repositório
 ├── .aiignore             # Padrões de exclusão de contexto para IA
 ├── .gitignore            # Padrões de exclusão para o Git
-└── impressione_flutter/  # Aplicação principal multiplataforma (Flutter / Dart)
+├── scripts/              # Automação, instalação e launchers
+└── impressione/          # Aplicação principal multiplataforma (Flutter / Dart)
     ├── pubspec.yaml
     ├── analysis_options.yaml
     ├── README.md
@@ -35,7 +36,7 @@ Impressione/
     │   └── app_icon.ico                # Ícone multi-resolução (16..256)
     ├── linux/runner/resources/
     │   ├── app_icon.png                # Ícone GTK / bundle Linux (512x512)
-    │   └── com.example.impressione_flutter.desktop
+    │   └── impressione.desktop
     ├── macos/Runner/Assets.xcassets/AppIcon.appiconset/
     └── lib/
         ├── main.dart

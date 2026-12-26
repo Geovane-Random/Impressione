@@ -23,7 +23,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FLUTTER_LIB = os.path.join(ROOT, "impressione_flutter", "lib")
+FLUTTER_LIB = os.path.join(ROOT, "impressione", "lib")
 SERVICES_DIR = os.path.join(FLUTTER_LIB, "services")
 VIEWS_DIR = os.path.join(FLUTTER_LIB, "ui", "views")
 VM_DIR = os.path.join(FLUTTER_LIB, "ui", "view_models")

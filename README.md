@@ -27,6 +27,7 @@ Ele adota nativamente o **Protocolo LocalSend v2**, permitindo que:
 - **🔄 Modo Duplo & Fila de Recebimento:**
   - **Servidor:** Aguarda conexões na rede local, recebe arquivos na aba *Recebidos* e despacha documentos para a impressora selecionada quando a impressão automática está ativa.
   - **Cliente:** Seleciona arquivos locais, consulta impressoras da máquina remota e dispara jobs de impressão com acompanhamento em tempo real.
+- **📤 Compartilhamento no Android:** Receba documentos de outros aplicativos pelo menu **Compartilhar com**; os arquivos aparecem na lista da aba **Enviar** para escolher o destino na rede.
 
 ---
 
@@ -34,17 +35,18 @@ Ele adota nativamente o **Protocolo LocalSend v2**, permitindo que:
 
 ```text
 Impressione/
-├── impressione_flutter/  # Aplicação principal multiplataforma (Flutter / Dart)
-├── bootstrap.py          # Automação e instalador do ambiente Flutter (detecta, clona SDK e configura)
-├── dev-setup.py          # Preparador do ambiente de desenvolvimento Flutter e diagnósticos
-├── build.py              # Script automatizado de compilação Flutter (Desktop e Android)
-├── install-flutter.bat   # Instalador rápido do Flutter SDK no Windows
-├── install-flutter.ps1   # Script PowerShell de instalação e PATH do Flutter SDK
-├── run-windows.py        # Launcher inteligente para Windows
-├── run-windows.bat       # Executável de duplo clique para Windows
-├── run-linux.py          # Launcher inteligente para Linux
-├── run-linux.sh          # Executável de terminal para Linux
-├── visual-sdk            # Script auxiliar PowerShell para PATH do Flutter e flutter doctor
+├── impressione/          # Aplicação principal multiplataforma (Flutter / Dart)
+├── scripts/              # Automação, instalação e launchers
+│   ├── bootstrap.py      # Diagnóstico e instalador do ambiente Flutter
+│   ├── dev-setup.py      # Preparação do ambiente de desenvolvimento
+│   ├── build.py          # Compilação Flutter (Desktop e Android)
+│   ├── install-flutter.bat
+│   ├── install-flutter.ps1
+│   ├── run-windows.py
+│   ├── run-windows.bat
+│   ├── run-linux.py
+│   ├── run-linux.sh
+│   └── visual-sdk
 ├── AGENTS.md             # Diretrizes técnicas e arquiteturais para agentes de IA
 ├── LICENSE               # Texto oficial da Apache License, Version 2.0
 ├── NOTICE                # Avisos de atribuição (incluindo LocalSend - Apache 2.0)
@@ -64,55 +66,55 @@ Impressione/
 ### ⚡ 1. Preparação do Ambiente
 
 - **Instalação rápida do Flutter SDK (Windows):**
-  Execute [`install-flutter.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/install-flutter.bat) ou via PowerShell:
+  Execute [`scripts/install-flutter.bat`](scripts/install-flutter.bat) ou via PowerShell:
   ```powershell
   .\install-flutter.ps1
   ```
 
 - **Preparação completa e diagnóstico (Windows / Linux / macOS):**
   ```bash
-  python dev-setup.py           # Instala/detecta Flutter SDK, runners nativos e baixa pacotes (pub get)
-  python dev-setup.py --doctor  # Verifica Git, Flutter SDK e compiladores nativos (C++ / GTK / Xcode)
+  python scripts/dev-setup.py           # Instala/detecta Flutter SDK, runners nativos e baixa pacotes (pub get)
+  python scripts/dev-setup.py --doctor  # Verifica Git, Flutter SDK e compiladores nativos (C++ / GTK / Xcode)
   ```
 
 ### ▶️ 2. Executar em Modo de Desenvolvimento
 
-- **Windows:** dê um duplo clique em [`run-windows.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.bat) ou execute:
+- **Windows:** dê um duplo clique em [`scripts/run-windows.bat`](scripts/run-windows.bat) ou execute:
   ```powershell
-  python run-windows.py
+  python scripts/run-windows.py
   ```
 - **Linux:**
   ```bash
-  ./run-linux.sh
-  # ou: python3 run-linux.py
+  ./scripts/run-linux.sh
+  # ou: python3 scripts/run-linux.py
   ```
 - **Qualquer plataforma via Flutter CLI:**
   ```bash
-  cd impressione_flutter
+  cd impressione
   flutter pub get
   flutter run -d windows   # ou linux, macos, android
   ```
 
 ### 📦 3. Compilar Executável / Pacote de Produção
 
-Use o script [`build.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/build.py) na raiz do projeto:
+Use o script [`scripts/build.py`](scripts/build.py):
 
 ```bash
-python build.py              # Compila em release para a plataforma desktop atual
-python build.py windows      # Compila executável nativo para Windows
-python build.py linux        # Compila bundle nativo para Linux
-python build.py apk          # Gera APK Android de release
-python build.py --clean apk  # Limpa cache de build antes de compilar
+python scripts/build.py              # Compila em release para a plataforma desktop atual
+python scripts/build.py windows      # Compila executável nativo para Windows
+python scripts/build.py linux        # Compila bundle nativo para Linux
+python scripts/build.py apk          # Gera APK Android de release
+python scripts/build.py --clean apk  # Limpa cache de build antes de compilar
 ```
 
 ### 🛠️ Diagnóstico e Utilitários (`bootstrap.py`)
 
 ```bash
-python bootstrap.py doctor                 # Diagnostica Git, Flutter e compiladores C++ nativos
-python bootstrap.py setup                  # Executa a preparação completa das ferramentas
-python bootstrap.py install-flutter        # Baixa ou atualiza o SDK do Flutter em .local-tools/flutter
-python bootstrap.py install-flutter --global # Instala em C:\src\flutter (ou ~/flutter) e adiciona ao PATH
-python bootstrap.py run                    # Executa a aplicação Flutter
+python scripts/bootstrap.py doctor                 # Diagnostica Git, Flutter e compiladores C++ nativos
+python scripts/bootstrap.py setup                  # Executa a preparação completa das ferramentas
+python scripts/bootstrap.py install-flutter        # Baixa ou atualiza o SDK do Flutter em .local-tools/flutter
+python scripts/bootstrap.py install-flutter --global # Instala em C:\src\flutter (ou ~/flutter) e adiciona ao PATH
+python scripts/bootstrap.py run                    # Executa a aplicação Flutter
 ```
 
 ---
@@ -124,7 +126,7 @@ python bootstrap.py run                    # Executa a aplicação Flutter
 3. No smartphone ou outro PC (na mesma rede Wi-Fi/LAN), abra o **LocalSend** oficial ou outro nó **Impressione**.
 4. Selecione o dispositivo **"Impressione - [NomeDaMáquina]"** e envie o documento ou imagem.
 
-Consulte também o [README do Flutter](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/impressione_flutter/README.md) e o manual técnico em [AGENTS.md](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/AGENTS.md).
+Consulte também o [README do Flutter](impressione/README.md) e o manual técnico em [AGENTS.md](AGENTS.md).
 
 ---
 
@@ -133,4 +135,4 @@ Consulte também o [README do Flutter](file:///c:/Users/pichau/Desktop/Impressio
 Este projeto (Copyright 2026 [Geovane-Random](https://github.com/Geovane-Random)) é distribuído sob a **[Apache License, Version 2.0](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/LICENSE)**. Consulte o arquivo [NOTICE](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/NOTICE) para os avisos completos de atribuição.
 
 - **Créditos ao LocalSend:** A camada de rede, descoberta via Multicast UDP e compatibilidade com o protocolo v2 é inspirada/adaptada do projeto [LocalSend](https://github.com/localsend/localsend) (Apache License 2.0), adaptada pelo **Impressione** para fluxos de impressão em rede local (portas/multicast isolados, metadados de impressoras e despacho manual/automático).
-- **Licenças de dependências:** Dentro do aplicativo Flutter, acesse **Configurações → Sobre e Licenças → Ver Licenças e Avisos** para consultar a licença do Impressione, a atribuição ao LocalSend e todas as licenças das dependências Dart/Flutter. No terminal, você também pode inspecionar a árvore de dependências com `cd impressione_flutter && dart pub deps`.
+- **Licenças de dependências:** Dentro do aplicativo Flutter, acesse **Configurações → Sobre e Licenças → Ver Licenças e Avisos** para consultar a licença do Impressione, a atribuição ao LocalSend e todas as licenças das dependências Dart/Flutter. No terminal, você também pode inspecionar a árvore de dependências com `cd impressione && dart pub deps`.
