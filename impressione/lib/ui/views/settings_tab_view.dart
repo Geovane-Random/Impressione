@@ -71,6 +71,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   _buildServerConfig(context, vm),
                   const SizedBox(height: 16),
 
+                  if (vm.supportsLaunchAtStartup) ...[
+                    _buildStartupConfig(context, vm),
+                    const SizedBox(height: 16),
+                  ],
+
                   // Card de Impressão
                   _buildPrinterConfig(context, vm),
                   const SizedBox(height: 16),
@@ -327,6 +332,53 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               icon: const Icon(Icons.text_snippet_outlined, size: 18),
               label: const Text('Imprimir Página de Teste'),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStartupConfig(BuildContext context, AppViewModel vm) {
+    return ComposeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.power_settings_new_rounded,
+                  color: AppTheme.primaryColor),
+              SizedBox(width: 8),
+              Text(
+                'Inicialização do Sistema',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text(
+              'Iniciar com o sistema',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: const Text(
+              'Abre o Impressione ao entrar na sua sessão do Windows, Linux ou macOS.',
+            ),
+            value: vm.launchAtStartup,
+            onChanged: (value) async {
+              try {
+                await vm.setLaunchAtStartup(value);
+              } catch (error) {
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Não foi possível alterar a inicialização automática: $error',
+                    ),
+                  ),
+                );
+              }
+            },
           ),
         ],
       ),

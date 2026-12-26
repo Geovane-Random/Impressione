@@ -19,6 +19,7 @@ import '../../services/discovery_service.dart';
 import '../../services/print_service.dart';
 import '../../services/server_service.dart';
 import '../../services/settings_service.dart';
+import '../../services/startup_service.dart';
 
 class AppViewModel extends ChangeNotifier {
   final LoggerService _logger = LoggerService();
@@ -27,6 +28,7 @@ class AppViewModel extends ChangeNotifier {
   final PrintService _printService = PrintService();
   final ClientTransferService _clientService = ClientTransferService();
   final SettingsService _settingsService;
+  final StartupService _startupService = StartupService();
 
   AppViewModel({SettingsService? settingsService})
       : _settingsService = settingsService ?? SettingsService();
@@ -41,6 +43,7 @@ class AppViewModel extends ChangeNotifier {
   String _localIp = '127.0.0.1';
   bool _isServerRunning = false;
   bool _serverEnabled = true;
+  bool _launchAtStartup = false;
   int _serverPort = NetworkConstants.impressionePort;
   bool _isolateFromLocalSend = true;
 
@@ -66,6 +69,8 @@ class AppViewModel extends ChangeNotifier {
   String get localIp => _localIp;
   bool get isServerRunning => _isServerRunning;
   bool get serverEnabled => _serverEnabled;
+  bool get launchAtStartup => _launchAtStartup;
+  bool get supportsLaunchAtStartup => StartupService.isSupported;
   int get serverPort => _serverPort;
   bool get isolateFromLocalSend => _isolateFromLocalSend;
   List<Printer> get printers => _printers;
@@ -219,6 +224,18 @@ class AppViewModel extends ChangeNotifier {
     _directPrint = saved.directPrint;
     _deleteAfterPrint = saved.deleteAfterPrint;
     _serverEnabled = saved.serverEnabled;
+    _launchAtStartup = saved.launchAtStartup && supportsLaunchAtStartup;
+    if (_launchAtStartup) {
+      try {
+        await _startupService.setEnabled(true);
+      } catch (error) {
+        _launchAtStartup = false;
+        _logger.log(
+          'Não foi possível configurar a inicialização automática: $error',
+          isError: true,
+        );
+      }
+    }
     if (saved.selectedPrinter != null && saved.selectedPrinter!.isNotEmpty) {
       _selectedPrinter = saved.selectedPrinter!;
     }
@@ -229,6 +246,9 @@ class AppViewModel extends ChangeNotifier {
       final rawKey =
           '$host-${Platform.operatingSystem}-${DateTime.now().millisecondsSinceEpoch}';
       _fingerprint = sha256.convert(utf8.encode(rawKey)).toString();
+      await _persistSettings();
+    }
+    if (saved.launchAtStartup && !_launchAtStartup) {
       await _persistSettings();
     }
   }
@@ -244,8 +264,33 @@ class AppViewModel extends ChangeNotifier {
         directPrint: _directPrint,
         deleteAfterPrint: _deleteAfterPrint,
         serverEnabled: _serverEnabled,
+        launchAtStartup: _launchAtStartup,
       ),
     );
+  }
+
+  Future<void> setLaunchAtStartup(bool value) async {
+    if (!supportsLaunchAtStartup) return;
+    if (_launchAtStartup == value) return;
+
+    final previousValue = _launchAtStartup;
+    _launchAtStartup = value;
+    notifyListeners();
+
+    try {
+      await _startupService.setEnabled(value);
+      await _persistSettings();
+      _logger.log(
+          'Inicialização com o sistema: ${value ? "ATIVADA" : "DESATIVADA"}');
+    } catch (error) {
+      _launchAtStartup = previousValue;
+      notifyListeners();
+      _logger.log(
+        'Erro ao alterar a inicialização com o sistema: $error',
+        isError: true,
+      );
+      rethrow;
+    }
   }
 
   Future<void> _detectLocalIp() async {

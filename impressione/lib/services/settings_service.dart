@@ -12,6 +12,7 @@ class AppSettings {
   final bool directPrint;
   final bool deleteAfterPrint;
   final bool serverEnabled;
+  final bool launchAtStartup;
 
   const AppSettings({
     this.isolateFromLocalSend = true,
@@ -22,6 +23,7 @@ class AppSettings {
     this.directPrint = true,
     this.deleteAfterPrint = false,
     this.serverEnabled = true,
+    this.launchAtStartup = false,
   });
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -34,6 +36,7 @@ class AppSettings {
       directPrint: json['directPrint'] as bool? ?? true,
       deleteAfterPrint: json['deleteAfterPrint'] as bool? ?? false,
       serverEnabled: json['serverEnabled'] as bool? ?? true,
+      launchAtStartup: json['launchAtStartup'] as bool? ?? false,
     );
   }
 
@@ -47,6 +50,7 @@ class AppSettings {
       'directPrint': directPrint,
       'deleteAfterPrint': deleteAfterPrint,
       'serverEnabled': serverEnabled,
+      'launchAtStartup': launchAtStartup,
     };
   }
 }

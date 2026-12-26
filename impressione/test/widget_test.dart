@@ -108,6 +108,7 @@ void main() {
       directPrint: false,
       deleteAfterPrint: true,
       serverEnabled: false,
+      launchAtStartup: true,
     );
 
     await service.save(toSave);
@@ -121,6 +122,7 @@ void main() {
     expect(loaded.directPrint, false);
     expect(loaded.deleteAfterPrint, true);
     expect(loaded.serverEnabled, false);
+    expect(loaded.launchAtStartup, true);
   });
 
   test('image page orientation follows its dimensions', () {
