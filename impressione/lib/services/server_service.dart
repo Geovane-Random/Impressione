@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import '../core/constants/network_constants.dart';
 import '../core/utils/logger_service.dart';
 import '../data/models/device_model.dart';
+import '../data/models/print_job_options.dart';
 import '../data/models/received_file.dart';
 import '../data/models/transfer_session.dart';
 import 'print_service.dart';
@@ -36,14 +37,17 @@ class ServerService {
 
   DeviceModel Function()? _selfInfoProvider;
   bool autoPrint = true;
-  bool deleteAfterPrint = false; // Preserva arquivos recebidos por padrão para visualização
+  bool directPrint = true;
+  bool deleteAfterPrint =
+      false; // Preserva arquivos recebidos por padrão para visualização
   String selectedPrinter = '';
 
   bool get isRunning => _isRunning;
   int get port => _port;
   bool get isolatedMode => _isolatedMode;
   List<ReceivedFile> get receivedFiles => List.unmodifiable(_receivedFiles);
-  Stream<List<ReceivedFile>> get receivedFilesStream => _receivedController.stream;
+  Stream<List<ReceivedFile>> get receivedFilesStream =>
+      _receivedController.stream;
 
   void setSelfInfoProvider(DeviceModel Function() provider) {
     _selfInfoProvider = provider;
@@ -76,11 +80,14 @@ class ServerService {
     }
 
     if (_server == null) {
-      _logger.log('Falha ao vincular servidor HTTP em nenhuma das portas configuradas!', isError: true);
+      _logger.log(
+          'Falha ao vincular servidor HTTP em nenhuma das portas configuradas!',
+          isError: true);
       return false;
     }
 
-    final modeLabel = _isolatedMode ? 'Isolado (Impressione)' : 'Compatível LocalSend';
+    final modeLabel =
+        _isolatedMode ? 'Isolado (Impressione)' : 'Compatível LocalSend';
     _logger.log('✓ Servidor Impressione ativo na porta $_port [$modeLabel].');
 
     _server!.listen((HttpRequest request) {
@@ -107,7 +114,8 @@ class ServerService {
   Future<void> _handleRequest(HttpRequest req) async {
     // Cabeçalhos CORS
     req.response.headers.set('Access-Control-Allow-Origin', '*');
-    req.response.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    req.response.headers
+        .set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     req.response.headers.set('Access-Control-Allow-Headers', '*');
 
     if (req.method == 'OPTIONS') {
@@ -126,17 +134,20 @@ class ServerService {
               path == '/api/impressione/v1/info')) {
         await _handleGetInfo(req);
       } else if (method == 'POST' &&
-          (path == '/api/localsend/v2/register' || path == '/api/impressione/v1/register')) {
+          (path == '/api/localsend/v2/register' ||
+              path == '/api/impressione/v1/register')) {
         await _handleRegister(req);
       } else if (method == 'POST' &&
           (path == '/api/localsend/v2/prepare-upload' ||
               path == '/api/impressione/v1/prepare-upload')) {
         await _handlePrepareUpload(req);
       } else if (method == 'POST' &&
-          (path == '/api/localsend/v2/upload' || path == '/api/impressione/v1/upload')) {
+          (path == '/api/localsend/v2/upload' ||
+              path == '/api/impressione/v1/upload')) {
         await _handleUpload(req);
       } else if (method == 'POST' &&
-          (path == '/api/localsend/v2/cancel' || path == '/api/impressione/v1/cancel')) {
+          (path == '/api/localsend/v2/cancel' ||
+              path == '/api/impressione/v1/cancel')) {
         await _handleCancel(req);
       } else if (method == 'GET' && path == '/printers') {
         await _handleLegacyPrinters(req);
@@ -148,7 +159,8 @@ class ServerService {
         await req.response.close();
       }
     } catch (e, stack) {
-      _logger.log('Erro ao processar requisição [$method $path]: $e', isError: true);
+      _logger.log('Erro ao processar requisição [$method $path]: $e',
+          isError: true);
       // ignore: avoid_print
       print(stack);
       try {
@@ -203,6 +215,9 @@ class ServerService {
 
     final info = json['info'] as Map<String, dynamic>? ?? {};
     final filesRaw = json['files'] as Map<String, dynamic>? ?? {};
+    final printOptions = PrintJobOptions.fromJson(
+      json['print_options'] as Map<String, dynamic>?,
+    );
 
     // Em modo isolado, verifica se o remetente é Impressione
     if (_isolatedMode) {
@@ -210,20 +225,30 @@ class ServerService {
           info['is_impressione'] == true ||
           info['signature'] == NetworkConstants.impressioneSignature;
       if (!isImp) {
-        _logger.log('Conexão recusada: remetente não é Impressione e o Modo Isolado está ATIVO.', isError: true);
+        _logger.log(
+            'Conexão recusada: remetente não é Impressione e o Modo Isolado está ATIVO.',
+            isError: true);
         req.response.statusCode = HttpStatus.forbidden;
-        req.response.write(jsonEncode({'error': 'Apenas nós Impressione são permitidos neste servidor.'}));
+        req.response.write(jsonEncode({
+          'error': 'Apenas nós Impressione são permitidos neste servidor.'
+        }));
         await req.response.close();
         return;
       }
     }
 
-    final sessionId = md5.convert(utf8.encode('${DateTime.now().microsecondsSinceEpoch}-${info['alias']}')).toString();
+    final sessionId = md5
+        .convert(utf8.encode(
+            '${DateTime.now().microsecondsSinceEpoch}-${info['alias']}'))
+        .toString();
     final fileTokens = <String, String>{};
     final sessionFiles = <String, FileMetadata>{};
 
     filesRaw.forEach((fileId, metaRaw) {
-      final token = md5.convert(utf8.encode('$sessionId-$fileId-${DateTime.now().microsecondsSinceEpoch}')).toString();
+      final token = md5
+          .convert(utf8.encode(
+              '$sessionId-$fileId-${DateTime.now().microsecondsSinceEpoch}'))
+          .toString();
       fileTokens[fileId] = token;
       sessionFiles[fileId] = FileMetadata.fromJson(
         fileId,
@@ -236,11 +261,13 @@ class ServerService {
       sessionId: sessionId,
       peerInfo: info,
       files: sessionFiles,
+      printOptions: printOptions,
     );
     _activeSessions[sessionId] = session;
 
     final peerAlias = info['alias'] ?? 'Dispositivo remoto';
-    _logger.log('Handshake aceito de "$peerAlias" (${sessionFiles.length} arquivo(s)).');
+    _logger.log(
+        'Handshake aceito de "$peerAlias" (${sessionFiles.length} arquivo(s)).');
 
     req.response.headers.contentType = ContentType.json;
     req.response.write(jsonEncode({
@@ -257,7 +284,8 @@ class ServerService {
 
     if (sessionId == null || fileId == null || token == null) {
       req.response.statusCode = HttpStatus.badRequest;
-      req.response.write(jsonEncode({'error': 'Parâmetros sessionId, fileId ou token ausentes.'}));
+      req.response.write(jsonEncode(
+          {'error': 'Parâmetros sessionId, fileId ou token ausentes.'}));
       await req.response.close();
       return;
     }
@@ -265,7 +293,8 @@ class ServerService {
     final session = _activeSessions[sessionId];
     if (session == null) {
       req.response.statusCode = HttpStatus.forbidden;
-      req.response.write(jsonEncode({'error': 'Sessão de upload não encontrada ou expirada.'}));
+      req.response.write(jsonEncode(
+          {'error': 'Sessão de upload não encontrada ou expirada.'}));
       await req.response.close();
       return;
     }
@@ -273,17 +302,21 @@ class ServerService {
     final fileMeta = session.files[fileId];
     if (fileMeta == null || fileMeta.token != token) {
       req.response.statusCode = HttpStatus.forbidden;
-      req.response.write(jsonEncode({'error': 'Token de arquivo inválido para esta sessão.'}));
+      req.response.write(
+          jsonEncode({'error': 'Token de arquivo inválido para esta sessão.'}));
       await req.response.close();
       return;
     }
 
     final tempDir = await getUploadDirectory();
-    final sanitizedName = p.basename(fileMeta.fileName).replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
-    final targetPath = p.join(tempDir.path, '${DateTime.now().millisecondsSinceEpoch}_$sanitizedName');
+    final sanitizedName =
+        p.basename(fileMeta.fileName).replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+    final targetPath = p.join(tempDir.path,
+        '${DateTime.now().millisecondsSinceEpoch}_$sanitizedName');
     final targetFile = File(targetPath);
 
-    _logger.log('Recebendo arquivo: "${fileMeta.fileName}" (${(fileMeta.size / 1024).toStringAsFixed(1)} KB)...');
+    _logger.log(
+        'Recebendo arquivo: "${fileMeta.fileName}" (${(fileMeta.size / 1024).toStringAsFixed(1)} KB)...');
 
     // Streaming de chunks diretamente para o disco
     final sink = targetFile.openWrite();
@@ -296,7 +329,8 @@ class ServerService {
     fileMeta.savedPath = targetPath;
     _logger.log('✓ Arquivo recebido com sucesso: $sanitizedName');
 
-    final peerAlias = session.peerInfo['alias'] as String? ?? 'Dispositivo Remoto';
+    final peerAlias =
+        session.peerInfo['alias'] as String? ?? 'Dispositivo Remoto';
     final receivedItem = ReceivedFile(
       id: fileId,
       fileName: fileMeta.fileName,
@@ -304,15 +338,19 @@ class ServerService {
       size: fileMeta.size,
       senderAlias: peerAlias,
       printed: false,
+      printOptions: session.printOptions,
     );
 
     // Se a impressão automática estiver ligada, despacha para a impressora!
     if (autoPrint) {
-      _logger.log('Impressão automática ATIVADA. Despachando "$sanitizedName" para impressão imediata...');
+      _logger.log(
+          'Impressão automática ATIVADA. Despachando "$sanitizedName" para impressão imediata...');
       unawaited(() async {
         final success = await _printService.printFile(
           targetFile,
           printerName: selectedPrinter,
+          direct: directPrint,
+          printOptions: session.printOptions,
           deleteAfterPrint: deleteAfterPrint,
         );
         receivedItem.printed = success;
@@ -355,7 +393,8 @@ class ServerService {
 
   Future<void> _handleLegacyPrint(HttpRequest req) async {
     final tempDir = await getUploadDirectory();
-    final targetPath = p.join(tempDir.path, 'legacy_print_${DateTime.now().millisecondsSinceEpoch}.pdf');
+    final targetPath = p.join(tempDir.path,
+        'legacy_print_${DateTime.now().millisecondsSinceEpoch}.pdf');
     final targetFile = File(targetPath);
 
     final sink = targetFile.openWrite();
@@ -368,6 +407,7 @@ class ServerService {
     final success = await _printService.printFile(
       targetFile,
       printerName: selectedPrinter,
+      direct: directPrint,
       deleteAfterPrint: deleteAfterPrint,
     );
 

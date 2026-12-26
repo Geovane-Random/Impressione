@@ -9,6 +9,7 @@ class AppSettings {
   final String? fingerprint;
   final String? selectedPrinter;
   final bool autoPrint;
+  final bool directPrint;
   final bool deleteAfterPrint;
   final bool serverEnabled;
 
@@ -18,6 +19,7 @@ class AppSettings {
     this.fingerprint,
     this.selectedPrinter,
     this.autoPrint = true,
+    this.directPrint = true,
     this.deleteAfterPrint = false,
     this.serverEnabled = true,
   });
@@ -29,6 +31,7 @@ class AppSettings {
       fingerprint: json['fingerprint'] as String?,
       selectedPrinter: json['selectedPrinter'] as String?,
       autoPrint: json['autoPrint'] as bool? ?? true,
+      directPrint: json['directPrint'] as bool? ?? true,
       deleteAfterPrint: json['deleteAfterPrint'] as bool? ?? false,
       serverEnabled: json['serverEnabled'] as bool? ?? true,
     );
@@ -41,6 +44,7 @@ class AppSettings {
       if (fingerprint != null) 'fingerprint': fingerprint,
       if (selectedPrinter != null) 'selectedPrinter': selectedPrinter,
       'autoPrint': autoPrint,
+      'directPrint': directPrint,
       'deleteAfterPrint': deleteAfterPrint,
       'serverEnabled': serverEnabled,
     };

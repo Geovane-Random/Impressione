@@ -11,11 +11,13 @@ import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
 import '../core/utils/logger_service.dart';
 import '../data/models/device_model.dart';
+import '../data/models/print_job_options.dart';
 
 typedef ProgressCallback = void Function(double progress, String status);
 
 class ClientTransferService {
-  static final ClientTransferService _instance = ClientTransferService._internal();
+  static final ClientTransferService _instance =
+      ClientTransferService._internal();
   factory ClientTransferService() => _instance;
   ClientTransferService._internal();
 
@@ -25,6 +27,7 @@ class ClientTransferService {
     required DeviceModel target,
     required List<File> files,
     required DeviceModel self,
+    PrintJobOptions printOptions = const PrintJobOptions(),
     ProgressCallback? onProgress,
   }) async {
     if (files.isEmpty) {
@@ -32,7 +35,8 @@ class ClientTransferService {
       return false;
     }
 
-    _logger.log('Iniciando envio de ${files.length} arquivo(s) para "${target.alias}" (${target.baseUrl})...');
+    _logger.log(
+        'Iniciando envio de ${files.length} arquivo(s) para "${target.alias}" (${target.baseUrl})...');
     onProgress?.call(0.0, 'Iniciando transferência...');
 
     final client = http.Client();
@@ -59,7 +63,8 @@ class ClientTransferService {
       }
 
       // 2. Handshake /prepare-upload
-      final prepareUrl = Uri.parse('${target.baseUrl}/api/localsend/v2/prepare-upload');
+      final prepareUrl =
+          Uri.parse('${target.baseUrl}/api/localsend/v2/prepare-upload');
       final preparePayload = jsonEncode({
         'info': {
           'alias': self.alias,
@@ -76,6 +81,7 @@ class ClientTransferService {
         'is_impressione': self.isImpressione,
         'signature': self.signature,
         'files': filesMap,
+        'print_options': printOptions.toJson(),
       });
 
       onProgress?.call(0.1, 'Aguardando aprovação de handshake...');
@@ -86,14 +92,18 @@ class ClientTransferService {
       );
 
       if (prepareResponse.statusCode != 200) {
-        _logger.log('Handshake rejeitado pelo nó remoto: ${prepareResponse.statusCode} - ${prepareResponse.body}', isError: true);
+        _logger.log(
+            'Handshake rejeitado pelo nó remoto: ${prepareResponse.statusCode} - ${prepareResponse.body}',
+            isError: true);
         onProgress?.call(0.0, 'Falha no handshake');
         return false;
       }
 
-      final prepareData = jsonDecode(prepareResponse.body) as Map<String, dynamic>;
+      final prepareData =
+          jsonDecode(prepareResponse.body) as Map<String, dynamic>;
       final sessionId = prepareData['sessionId'] as String;
-      final tokens = (prepareData['files'] as Map<String, dynamic>).cast<String, String>();
+      final tokens =
+          (prepareData['files'] as Map<String, dynamic>).cast<String, String>();
 
       _logger.log('✓ Handshake aceito. ID da sessão: $sessionId');
 
@@ -107,7 +117,8 @@ class ClientTransferService {
         final token = tokens[fileId];
 
         if (token == null) {
-          _logger.log('Token não retornado para o arquivo $fileId', isError: true);
+          _logger.log('Token não retornado para o arquivo $fileId',
+              isError: true);
           continue;
         }
 
@@ -117,7 +128,8 @@ class ClientTransferService {
         );
 
         final fileSize = await file.length();
-        _logger.log('Enviando "$fileName" (${(fileSize / 1024).toStringAsFixed(1)} KB)...');
+        _logger.log(
+            'Enviando "$fileName" (${(fileSize / 1024).toStringAsFixed(1)} KB)...');
 
         final request = http.StreamedRequest('POST', uploadUrl);
         request.headers['Content-Type'] = 'application/octet-stream';
@@ -131,7 +143,8 @@ class ClientTransferService {
             handleData: (List<int> data, EventSink<List<int>> sink) {
               bytesSent += data.length;
               final fileProgress = fileSize > 0 ? bytesSent / fileSize : 1.0;
-              final overallProgress = (completedFiles + fileProgress) / totalFiles;
+              final overallProgress =
+                  (completedFiles + fileProgress) / totalFiles;
               onProgress?.call(
                 overallProgress,
                 'Enviando $fileName (${(fileProgress * 100).toInt()}%)',
@@ -151,7 +164,9 @@ class ClientTransferService {
         final response = await client.send(request);
         if (response.statusCode != 200) {
           final resBody = await response.stream.bytesToString();
-          _logger.log('Erro ao enviar "$fileName": ${response.statusCode} - $resBody', isError: true);
+          _logger.log(
+              'Erro ao enviar "$fileName": ${response.statusCode} - $resBody',
+              isError: true);
           return false;
         }
 
@@ -160,7 +175,8 @@ class ClientTransferService {
       }
 
       onProgress?.call(1.0, 'Transferência concluída!');
-      _logger.log('🎉 Todos os arquivos enviados com sucesso para "${target.alias}"!');
+      _logger.log(
+          '🎉 Todos os arquivos enviados com sucesso para "${target.alias}"!');
       return true;
     } catch (e, stack) {
       _logger.log('Erro durante envio de arquivos: $e', isError: true);
@@ -173,4 +189,3 @@ class ClientTransferService {
     }
   }
 }
-

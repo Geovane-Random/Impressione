@@ -108,7 +108,8 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                     Flexible(
                       child: Text(
                         'Isolamento de Rede',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -118,14 +119,16 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               const SizedBox(width: 8),
               StatusChip(
                 label: isIsolated ? 'Isolado' : 'Híbrido',
-                color: isIsolated ? AppTheme.primaryColor : AppTheme.accentAmber,
+                color:
+                    isIsolated ? AppTheme.primaryColor : AppTheme.accentAmber,
               ),
             ],
           ),
           const SizedBox(height: 14),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Isolar do LocalSend Oficial', style: TextStyle(fontWeight: FontWeight.w600)),
+            title: const Text('Isolar do LocalSend Oficial',
+                style: TextStyle(fontWeight: FontWeight.w600)),
             subtitle: const Text(
               'Opera em porta e canal Multicast próprios do Impressione (53388 / 224.0.0.188). '
               'Impede que instâncias oficiais do LocalSend interfiram na rede ou causem conflitos de porta.',
@@ -154,7 +157,8 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                     Flexible(
                       child: Text(
                         'Servidor de Rede',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -164,15 +168,19 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               const SizedBox(width: 8),
               StatusChip(
                 label: vm.isServerRunning ? 'Online' : 'Offline',
-                color: vm.isServerRunning ? AppTheme.accentGreen : AppTheme.accentRed,
+                color: vm.isServerRunning
+                    ? AppTheme.accentGreen
+                    : AppTheme.accentRed,
               ),
             ],
           ),
           const SizedBox(height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Ativar Servidor de Recebimento', style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text('Permite que outros aparelhos na rede enviem arquivos para impressão.'),
+            title: const Text('Ativar Servidor de Recebimento',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text(
+                'Permite que outros aparelhos na rede enviem arquivos para impressão.'),
             value: vm.serverEnabled,
             onChanged: (val) => vm.toggleServer(val),
           ),
@@ -183,11 +191,14 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Endereço IP Local', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                    const Text('Endereço IP Local',
+                        style: TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
                     Text(
                       vm.localIp,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'monospace'),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontFamily: 'monospace'),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -197,11 +208,14 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Porta Ativa', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                    const Text('Porta Ativa',
+                        style: TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
                     Text(
                       '${vm.serverPort}',
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontFamily: 'monospace'),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontFamily: 'monospace'),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ],
@@ -230,7 +244,8 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                     Flexible(
                       child: Text(
                         'Configuração da Impressora',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -248,13 +263,16 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           if (vm.printers.isEmpty)
             const Text(
               'Nenhuma impressora física detectada no sistema operacional.',
-              style: TextStyle(color: AppTheme.accentAmber, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                  color: AppTheme.accentAmber, fontWeight: FontWeight.w600),
             )
           else ...[
-            const Text('Impressora Padrão para Recebimento:', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text('Impressora Padrão para Recebimento:',
+                style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              initialValue: vm.selectedPrinter.isNotEmpty ? vm.selectedPrinter : null,
+              initialValue:
+                  vm.selectedPrinter.isNotEmpty ? vm.selectedPrinter : null,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.local_printshop_outlined),
               ),
@@ -275,15 +293,28 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           const SizedBox(height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Impressão Automática ao Receber', style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text('Imprime documentos e imagens imediatamente no spooler assim que o upload for finalizado.'),
+            title: const Text('Impressão Automática ao Receber',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text(
+                'Imprime documentos e imagens imediatamente no spooler assim que o upload for finalizado.'),
             value: vm.autoPrint,
             onChanged: (val) => vm.setAutoPrint(val),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Excluir Arquivo Temporário Após Impressão', style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text('Remove o arquivo da pasta temporária após envio bem-sucedido para a fila de impressão.'),
+            title: const Text('Impressão Direta',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text(
+                'Envia direto para a impressora. Desative para abrir a pré-visualização e ajustar a impressão.'),
+            value: vm.directPrint,
+            onChanged: (val) => vm.setDirectPrint(val),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Excluir Arquivo Temporário Após Impressão',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text(
+                'Remove o arquivo da pasta temporária após envio bem-sucedido para a fila de impressão.'),
             value: vm.deleteAfterPrint,
             onChanged: (val) => vm.setDeleteAfterPrint(val),
           ),
@@ -291,7 +322,8 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           Align(
             alignment: Alignment.centerRight,
             child: OutlinedButton.icon(
-              onPressed: vm.selectedPrinter.isNotEmpty ? () => vm.testPrint() : null,
+              onPressed:
+                  vm.selectedPrinter.isNotEmpty ? () => vm.testPrint() : null,
               icon: const Icon(Icons.text_snippet_outlined, size: 18),
               label: const Text('Imprimir Página de Teste'),
             ),
@@ -332,7 +364,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 onPressed: () {
                   vm.setAlias(_aliasController.text);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Nome do dispositivo atualizado com sucesso!')),
+                    const SnackBar(
+                        content: Text(
+                            'Nome do dispositivo atualizado com sucesso!')),
                   );
                 },
                 child: const Text('Salvar'),

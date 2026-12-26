@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:impressione/data/models/device_model.dart';
 import 'package:impressione/core/constants/network_constants.dart';
+import 'package:impressione/services/print_service.dart';
+import 'package:impressione/data/models/print_job_options.dart';
 import 'package:impressione/services/settings_service.dart';
 import 'package:impressione/ui/view_models/app_view_model.dart';
 import 'package:impressione/ui/views/send_tab_view.dart';
@@ -36,7 +38,8 @@ void main() {
     expect(parsed.autoPrint, true);
   });
 
-  testWidgets('SendTabView and DeviceCard render without ParentDataWidget or overflow errors',
+  testWidgets(
+      'SendTabView and DeviceCard render without ParentDataWidget or overflow errors',
       (WidgetTester tester) async {
     final vm = AppViewModel();
     final device = DeviceModel(
@@ -87,7 +90,8 @@ void main() {
   });
 
   test('SettingsService persists and restores user settings', () async {
-    final tempDir = await Directory.systemTemp.createTemp('impressione_settings_test_');
+    final tempDir =
+        await Directory.systemTemp.createTemp('impressione_settings_test_');
     addTearDown(() async {
       if (await tempDir.exists()) {
         await tempDir.delete(recursive: true);
@@ -101,6 +105,7 @@ void main() {
       fingerprint: 'abc123',
       selectedPrinter: 'HP LaserJet P1005',
       autoPrint: false,
+      directPrint: false,
       deleteAfterPrint: true,
       serverEnabled: false,
     );
@@ -113,11 +118,45 @@ void main() {
     expect(loaded.fingerprint, 'abc123');
     expect(loaded.selectedPrinter, 'HP LaserJet P1005');
     expect(loaded.autoPrint, false);
+    expect(loaded.directPrint, false);
     expect(loaded.deleteAfterPrint, true);
     expect(loaded.serverEnabled, false);
   });
 
-  testWidgets('SettingsTabView shows Apache 2.0 license, LocalSend credit, and opens LicensePage',
+  test('image page orientation follows its dimensions', () {
+    final landscape = PrintService.pageFormatForImageDimensions(1600, 900);
+    final portrait = PrintService.pageFormatForImageDimensions(900, 1600);
+
+    expect(landscape.width, greaterThan(landscape.height));
+    expect(portrait.height, greaterThan(portrait.width));
+  });
+
+  test('print settings parse explicit page ranges and preserve sender options',
+      () {
+    const options = PrintJobOptions(
+      pages: '1-3,5',
+      paperSize: 'letter',
+      orientation: 'landscape',
+      scaling: 'fill',
+    );
+
+    expect(options.selectedPageIndexes(), [0, 1, 2, 4]);
+    expect(
+        PrintJobOptions.fromJson(options.toJson()).toJson(), options.toJson());
+    expect(
+      options.pageFormat(sourceWidth: 900, sourceHeight: 1600).width,
+      greaterThan(
+        options.pageFormat(sourceWidth: 900, sourceHeight: 1600).height,
+      ),
+    );
+    expect(
+      () => const PrintJobOptions(pages: '4-2').selectedPageIndexes(),
+      throwsFormatException,
+    );
+  });
+
+  testWidgets(
+      'SettingsTabView shows Apache 2.0 license, LocalSend credit, and opens LicensePage',
       (WidgetTester tester) async {
     final vm = AppViewModel();
     await tester.binding.setSurfaceSize(const Size(900, 900));

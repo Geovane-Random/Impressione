@@ -3,6 +3,8 @@
 // Transfer session model adapted from LocalSend v2 protocol (Apache 2.0)
 // for Impressione 1.0 LTS.
 
+import 'print_job_options.dart';
+
 class FileMetadata {
   final String id;
   final String fileName;
@@ -24,7 +26,8 @@ class FileMetadata {
     this.bytesReceived = 0,
   });
 
-  factory FileMetadata.fromJson(String id, Map<String, dynamic> json, String token) {
+  factory FileMetadata.fromJson(
+      String id, Map<String, dynamic> json, String token) {
     return FileMetadata(
       id: id,
       fileName: json['fileName'] as String? ?? 'arquivo',
@@ -45,7 +48,8 @@ class FileMetadata {
     };
   }
 
-  double get progress => size > 0 ? (bytesReceived / size).clamp(0.0, 1.0) : 0.0;
+  double get progress =>
+      size > 0 ? (bytesReceived / size).clamp(0.0, 1.0) : 0.0;
 }
 
 enum SessionStatus {
@@ -60,6 +64,7 @@ class TransferSession {
   final String sessionId;
   final Map<String, dynamic> peerInfo;
   final Map<String, FileMetadata> files;
+  final PrintJobOptions printOptions;
   final DateTime createdAt;
   SessionStatus status;
   String? errorMessage;
@@ -68,6 +73,7 @@ class TransferSession {
     required this.sessionId,
     required this.peerInfo,
     required this.files,
+    this.printOptions = const PrintJobOptions(),
     DateTime? createdAt,
     this.status = SessionStatus.preparing,
     this.errorMessage,
@@ -78,4 +84,3 @@ class TransferSession {
       status == SessionStatus.failed ||
       status == SessionStatus.cancelled;
 }
-

@@ -22,6 +22,8 @@ Ele adota nativamente o **Protocolo LocalSend v2**, permitindo que:
   - Modo alternativo de **Varredura Ativa de Sub-rede (/24)** caso o roteador/switch possua isolamento de multicast.
 - **🖨️ Impressão Física Multiplataforma:**
   - Motor de impressão nativo usando o pacote oficial `printing` (compatível com Windows Spooler, Linux/macOS CUPS, Android e iOS), com suporte a PDFs, imagens e textos.
+  - Detecta a orientação de PDFs e imagens, respeitando paisagem/retrato; a opção **Impressão Direta** pode ser desativada para abrir a pré-visualização e as opções da impressora.
+  - Na aba **Enviar**, o remetente define intervalo de páginas, tamanho do papel, orientação e ajuste; essas opções acompanham o envio e são aplicadas no destino.
 - **🎨 Interface Responsiva (Compose Samples Style):**
   - Layout adaptativo em Flutter com `NavigationRail` no Desktop e `NavigationBar` no Mobile, tema escuro moderno, bordas tonais sutis e chips de status.
 - **🔄 Modo Duplo & Fila de Recebimento:**

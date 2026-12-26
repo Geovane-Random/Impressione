@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import '../../core/theme/app_theme.dart';
 import '../../data/models/device_model.dart';
+import '../../data/models/print_job_options.dart';
 import '../view_models/app_view_model.dart';
 import '../widgets/compose_card.dart';
 import '../widgets/device_card.dart';
@@ -20,8 +21,19 @@ class SendTabView extends StatefulWidget {
 
 class _SendTabViewState extends State<SendTabView> {
   bool _isDraggingFiles = false;
+  final TextEditingController _pagesController =
+      TextEditingController(text: 'all');
+  String _paperSize = 'original';
+  String _orientation = 'auto';
+  String _scaling = 'fit';
 
   AppViewModel get viewModel => widget.viewModel;
+
+  @override
+  void dispose() {
+    _pagesController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +127,9 @@ class _SendTabViewState extends State<SendTabView> {
                   _buildFilesSection(context, isNarrow),
                   const SizedBox(height: 20),
 
+                  _buildPrintOptionsSection(context, isNarrow),
+                  const SizedBox(height: 20),
+
                   // Área de seleção de dispositivo de destino
                   _buildDevicesSection(context, isNarrow),
                   const SizedBox(height: 20),
@@ -127,6 +142,138 @@ class _SendTabViewState extends State<SendTabView> {
           },
         );
       },
+    );
+  }
+
+  Widget _buildPrintOptionsSection(BuildContext context, bool isNarrow) {
+    return ComposeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.tune_rounded, color: AppTheme.primaryColor),
+              SizedBox(width: 8),
+              Text(
+                'Opções de Impressão para o Destino',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Defina as páginas, o papel e o layout. O destino aplica estas opções ao imprimir; páginas se aplica a PDFs.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurface
+                  .withValues(alpha: 0.6),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              SizedBox(
+                width: isNarrow ? double.infinity : 210,
+                child: TextField(
+                  controller: _pagesController,
+                  decoration: const InputDecoration(
+                    labelText: 'Páginas',
+                    hintText: 'all ou 1-3,5',
+                    helperText: 'Use números a partir de 1.',
+                    prefixIcon: Icon(Icons.pages_outlined),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: isNarrow ? double.infinity : 170,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _paperSize,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Papel',
+                    prefixIcon: Icon(Icons.description_outlined),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                        value: 'original',
+                        child: Text('Original / A4 p/ imagem',
+                            overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(
+                        value: 'a4',
+                        child: Text('A4', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(
+                        value: 'letter',
+                        child: Text('Carta', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(
+                        value: 'legal',
+                        child: Text('Ofício (Legal)',
+                            overflow: TextOverflow.ellipsis)),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _paperSize = value);
+                  },
+                ),
+              ),
+              SizedBox(
+                width: isNarrow ? double.infinity : 170,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _orientation,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Orientação',
+                    prefixIcon: Icon(Icons.screen_rotation_outlined),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                        value: 'auto',
+                        child: Text('Automática',
+                            overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(
+                        value: 'portrait',
+                        child:
+                            Text('Retrato', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(
+                        value: 'landscape',
+                        child:
+                            Text('Paisagem', overflow: TextOverflow.ellipsis)),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _orientation = value);
+                  },
+                ),
+              ),
+              SizedBox(
+                width: isNarrow ? double.infinity : 170,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _scaling,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Ajuste',
+                    prefixIcon: Icon(Icons.fit_screen_outlined),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                        value: 'fit',
+                        child: Text('Ajustar (sem corte)',
+                            overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(
+                        value: 'fill',
+                        child: Text('Preencher (cortar)',
+                            overflow: TextOverflow.ellipsis)),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) setState(() => _scaling = value);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -435,7 +582,16 @@ class _SendTabViewState extends State<SendTabView> {
             const SizedBox(height: 16),
           ],
           ElevatedButton.icon(
-            onPressed: canSend ? () => viewModel.sendFiles() : null,
+            onPressed: canSend
+                ? () => viewModel.sendFiles(
+                      printOptions: PrintJobOptions(
+                        pages: _pagesController.text,
+                        paperSize: _paperSize,
+                        orientation: _orientation,
+                        scaling: _scaling,
+                      ),
+                    )
+                : null,
             icon: isSending
                 ? const SizedBox(
                     width: 18,

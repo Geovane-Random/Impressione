@@ -13,6 +13,7 @@ import '../../core/constants/network_constants.dart';
 import '../../core/utils/logger_service.dart';
 import '../../data/models/device_model.dart';
 import '../../data/models/received_file.dart';
+import '../../data/models/print_job_options.dart';
 import '../../services/client_transfer_service.dart';
 import '../../services/discovery_service.dart';
 import '../../services/print_service.dart';
@@ -46,6 +47,7 @@ class AppViewModel extends ChangeNotifier {
   List<Printer> _printers = [];
   String _selectedPrinter = '';
   bool _autoPrint = true;
+  bool _directPrint = true;
   bool _deleteAfterPrint = false; // Manter arquivos recebidos por padrão
 
   List<DeviceModel> _discoveredDevices = [];
@@ -68,6 +70,7 @@ class AppViewModel extends ChangeNotifier {
   List<Printer> get printers => _printers;
   String get selectedPrinter => _selectedPrinter;
   bool get autoPrint => _autoPrint;
+  bool get directPrint => _directPrint;
   bool get deleteAfterPrint => _deleteAfterPrint;
   List<DeviceModel> get discoveredDevices => _discoveredDevices;
   DeviceModel? get selectedDevice => _selectedDevice;
@@ -210,6 +213,7 @@ class AppViewModel extends ChangeNotifier {
         ? saved.alias!.trim()
         : 'Impressione - $host';
     _autoPrint = saved.autoPrint;
+    _directPrint = saved.directPrint;
     _deleteAfterPrint = saved.deleteAfterPrint;
     _serverEnabled = saved.serverEnabled;
     if (saved.selectedPrinter != null && saved.selectedPrinter!.isNotEmpty) {
@@ -234,6 +238,7 @@ class AppViewModel extends ChangeNotifier {
         fingerprint: _fingerprint,
         selectedPrinter: _selectedPrinter,
         autoPrint: _autoPrint,
+        directPrint: _directPrint,
         deleteAfterPrint: _deleteAfterPrint,
         serverEnabled: _serverEnabled,
       ),
@@ -344,6 +349,14 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setDirectPrint(bool value) {
+    _directPrint = value;
+    _serverService.directPrint = value;
+    unawaited(_persistSettings());
+    _logger.log('Impressão direta: ${value ? "ATIVADA" : "DESATIVADA"}');
+    notifyListeners();
+  }
+
   void setDeleteAfterPrint(bool value) {
     _deleteAfterPrint = value;
     _serverService.deleteAfterPrint = value;
@@ -353,6 +366,7 @@ class AppViewModel extends ChangeNotifier {
 
   Future<void> startServer() async {
     _serverService.autoPrint = _autoPrint;
+    _serverService.directPrint = _directPrint;
     _serverService.deleteAfterPrint = _deleteAfterPrint;
     _serverService.selectedPrinter = _selectedPrinter;
 
@@ -438,13 +452,23 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> sendFiles() async {
+  Future<bool> sendFiles({
+    PrintJobOptions printOptions = const PrintJobOptions(),
+  }) async {
     if (_selectedDevice == null) {
       _logger.log('Selecione um nó de destino antes de enviar!', isError: true);
       return false;
     }
     if (_selectedFiles.isEmpty) {
       _logger.log('Selecione ao menos um arquivo para enviar!', isError: true);
+      return false;
+    }
+    try {
+      printOptions.selectedPageIndexes();
+    } on FormatException catch (error) {
+      _transferStatus = error.message.toString();
+      _logger.log(_transferStatus, isError: true);
+      notifyListeners();
       return false;
     }
 
@@ -457,6 +481,7 @@ class AppViewModel extends ChangeNotifier {
       target: _selectedDevice!,
       files: _selectedFiles,
       self: getSelfDeviceModel(),
+      printOptions: printOptions,
       onProgress: (progress, status) {
         _transferProgress = progress;
         _transferStatus = status;
@@ -488,6 +513,8 @@ class AppViewModel extends ChangeNotifier {
     final success = await _printService.printFile(
       file,
       printerName: printer,
+      direct: _directPrint,
+      printOptions: item.printOptions,
       deleteAfterPrint: _deleteAfterPrint,
     );
 
@@ -568,6 +595,7 @@ class AppViewModel extends ChangeNotifier {
       testFile,
       printerName: _selectedPrinter,
       deleteAfterPrint: true,
+      direct: _directPrint,
     );
   }
 

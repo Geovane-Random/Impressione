@@ -1,3 +1,5 @@
+import 'print_job_options.dart';
+
 class ReceivedFile {
   final String id;
   final String fileName;
@@ -7,6 +9,7 @@ class ReceivedFile {
   final String senderAlias;
   bool printed;
   String? printedOn;
+  final PrintJobOptions printOptions;
 
   ReceivedFile({
     required this.id,
@@ -17,6 +20,6 @@ class ReceivedFile {
     this.senderAlias = 'Remetente Desconhecido',
     this.printed = false,
     this.printedOn,
+    this.printOptions = const PrintJobOptions(),
   }) : receivedAt = receivedAt ?? DateTime.now();
 }
-
