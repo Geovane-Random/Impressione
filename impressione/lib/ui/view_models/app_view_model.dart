@@ -6,6 +6,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:printing/printing.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -23,7 +25,20 @@ import '../../services/settings_service.dart';
 import '../../services/startup_service.dart';
 import '../../services/windows_printer_registration_service.dart';
 
+enum GoldIconStoreStatus {
+  notStarted,
+  loading,
+  unavailable,
+  productNotFound,
+  ready,
+  error,
+}
+
 class AppViewModel extends ChangeNotifier {
+  static const _goldIconProductId = 'gold_icon_support';
+  static const _goldIconChannel =
+      MethodChannel('com.impressione.app/gold_icon');
+
   final LoggerService _logger = LoggerService();
   final ServerService _serverService = ServerService();
   final DiscoveryService _discoveryService = DiscoveryService();
@@ -34,6 +49,7 @@ class AppViewModel extends ChangeNotifier {
   final IppServerService _ippServerService = IppServerService();
   final WindowsPrinterRegistrationService _windowsPrinterService =
       WindowsPrinterRegistrationService();
+  final InAppPurchase _inAppPurchase = InAppPurchase.instance;
 
   AppViewModel({SettingsService? settingsService})
       : _settingsService = settingsService ?? SettingsService();
@@ -41,6 +57,7 @@ class AppViewModel extends ChangeNotifier {
   StreamSubscription? _devicesSub;
   StreamSubscription? _receivedSub;
   StreamSubscription<List<SharedMediaFile>>? _shareIntentSub;
+  StreamSubscription<List<PurchaseDetails>>? _purchaseSubscription;
   final Set<String> _processedSharePaths = {};
 
   String _alias = 'Impressione';
@@ -69,6 +86,16 @@ class AppViewModel extends ChangeNotifier {
   String _transferStatus = '';
 
   List<ReceivedFile> _receivedFiles = [];
+  GoldIconStoreStatus _goldIconStoreStatus = GoldIconStoreStatus.notStarted;
+  ProductDetails? _goldIconProduct;
+  bool _goldIconStoreAvailable = false;
+  bool _goldIconPurchased = false;
+  bool _goldIconEnabled = false;
+  bool _isGoldIconPurchasePending = false;
+  bool _isRestoringGoldIcon = false;
+  String? _goldIconPurchaseError;
+  String? _goldIconRestoreError;
+  String? _goldIconChangeError;
 
   // Getters
   String get alias => _alias;
@@ -96,9 +123,23 @@ class AppViewModel extends ChangeNotifier {
   double get transferProgress => _transferProgress;
   String get transferStatus => _transferStatus;
   List<ReceivedFile> get receivedFiles => _receivedFiles;
+  bool get supportsGoldIcon => Platform.isAndroid;
+  bool get goldIconStoreAvailable => _goldIconStoreAvailable;
+  GoldIconStoreStatus get goldIconStoreStatus => _goldIconStoreStatus;
+  String? get goldIconProductPrice => _goldIconProduct?.price;
+  bool get goldIconPurchased => _goldIconPurchased;
+  bool get goldIconEnabled => _goldIconEnabled;
+  bool get isGoldIconPurchasePending => _isGoldIconPurchasePending;
+  bool get isRestoringGoldIcon => _isRestoringGoldIcon;
+  String? get goldIconPurchaseError => _goldIconPurchaseError;
+  String? get goldIconRestoreError => _goldIconRestoreError;
+  String? get goldIconChangeError => _goldIconChangeError;
 
   Future<void> init() async {
     await _loadSavedSettings();
+    if (supportsGoldIcon) {
+      unawaited(_initializeGoldIconPurchases());
+    }
     _applyPrintSettingsToServer();
     await _detectLocalIp();
     if (_windowsPrinterEnabled) {
@@ -246,6 +287,18 @@ class AppViewModel extends ChangeNotifier {
     _launchAtStartup = saved.launchAtStartup && supportsLaunchAtStartup;
     _windowsPrinterEnabled =
         saved.windowsPrinterEnabled && supportsWindowsPrinter;
+    _goldIconPurchased = saved.goldIconPurchased;
+    _goldIconEnabled =
+        supportsGoldIcon && _goldIconPurchased && saved.goldIconEnabled;
+    if (_goldIconEnabled) {
+      try {
+        await _setAndroidGoldIconEnabled(true);
+      } catch (error) {
+        _goldIconChangeError = error.toString();
+        _logger.log('Não foi possível aplicar o ícone dourado: $error',
+            isError: true);
+      }
+    }
     if (_launchAtStartup) {
       try {
         await _startupService.setEnabled(true);
@@ -290,8 +343,191 @@ class AppViewModel extends ChangeNotifier {
         serverEnabled: _serverEnabled,
         launchAtStartup: _launchAtStartup,
         windowsPrinterEnabled: _windowsPrinterEnabled,
+        goldIconPurchased: _goldIconPurchased,
+        goldIconEnabled: _goldIconEnabled,
       ),
     );
+  }
+
+  Future<void> _initializeGoldIconPurchases() async {
+    _goldIconStoreStatus = GoldIconStoreStatus.loading;
+    _purchaseSubscription = _inAppPurchase.purchaseStream.listen(
+      (purchases) => unawaited(_handleGoldIconPurchases(purchases)),
+      onError: (Object error) {
+        _goldIconPurchaseError = error.toString();
+        _logger.log('Erro no fluxo de compras da Google Play: $error',
+            isError: true);
+        notifyListeners();
+      },
+    );
+    notifyListeners();
+
+    try {
+      _goldIconStoreAvailable = await _inAppPurchase.isAvailable();
+      if (!_goldIconStoreAvailable) {
+        _goldIconStoreStatus = GoldIconStoreStatus.unavailable;
+        notifyListeners();
+        return;
+      }
+
+      final response =
+          await _inAppPurchase.queryProductDetails({_goldIconProductId});
+      if (response.error != null) {
+        throw StateError(response.error!.message);
+      }
+      final matchingProducts = response.productDetails
+          .where((product) => product.id == _goldIconProductId)
+          .toList();
+      _goldIconProduct =
+          matchingProducts.isEmpty ? null : matchingProducts.first;
+      _goldIconStoreStatus = _goldIconProduct == null
+          ? GoldIconStoreStatus.productNotFound
+          : GoldIconStoreStatus.ready;
+      notifyListeners();
+
+      await _inAppPurchase.restorePurchases();
+    } catch (error) {
+      _goldIconStoreStatus = GoldIconStoreStatus.error;
+      _goldIconRestoreError = error.toString();
+      _logger.log(
+          'Não foi possível inicializar as compras da Google Play: $error',
+          isError: true);
+      notifyListeners();
+    }
+  }
+
+  Future<void> _handleGoldIconPurchases(
+    List<PurchaseDetails> purchases,
+  ) async {
+    for (final purchase in purchases) {
+      if (purchase.productID != _goldIconProductId) continue;
+
+      switch (purchase.status) {
+        case PurchaseStatus.pending:
+          _isGoldIconPurchasePending = true;
+          _goldIconPurchaseError = null;
+        case PurchaseStatus.purchased:
+        case PurchaseStatus.restored:
+          _isGoldIconPurchasePending = false;
+          _goldIconPurchaseError = null;
+          final wasAlreadyOwned = _goldIconPurchased;
+          _goldIconPurchased = true;
+          if (!wasAlreadyOwned) {
+            _goldIconEnabled = true;
+            try {
+              await _setAndroidGoldIconEnabled(true);
+              _goldIconChangeError = null;
+            } catch (error) {
+              _goldIconChangeError = error.toString();
+              _logger.log('Não foi possível aplicar o ícone dourado: $error',
+                  isError: true);
+            }
+          }
+          await _persistSettings();
+        case PurchaseStatus.error:
+          _isGoldIconPurchasePending = false;
+          _goldIconPurchaseError =
+              purchase.error?.message ?? 'Unknown store error';
+          _logger.log(
+            'Compra do ícone dourado não concluída: $_goldIconPurchaseError',
+            isError: true,
+          );
+        case PurchaseStatus.canceled:
+          _isGoldIconPurchasePending = false;
+          _goldIconPurchaseError = null;
+      }
+
+      if (purchase.pendingCompletePurchase) {
+        try {
+          await _inAppPurchase.completePurchase(purchase);
+        } catch (error) {
+          _goldIconPurchaseError = error.toString();
+          _logger.log('Não foi possível finalizar a compra: $error',
+              isError: true);
+        }
+      }
+      notifyListeners();
+    }
+  }
+
+  Future<void> purchaseGoldIcon() async {
+    final product = _goldIconProduct;
+    if (!supportsGoldIcon ||
+        product == null ||
+        _isGoldIconPurchasePending ||
+        _goldIconPurchased) {
+      return;
+    }
+
+    _goldIconPurchaseError = null;
+    _isGoldIconPurchasePending = true;
+    notifyListeners();
+    try {
+      final started = await _inAppPurchase.buyNonConsumable(
+        purchaseParam: PurchaseParam(productDetails: product),
+      );
+      if (!started) {
+        _isGoldIconPurchasePending = false;
+        _goldIconPurchaseError = 'The purchase flow could not be started.';
+      }
+    } catch (error) {
+      _isGoldIconPurchasePending = false;
+      _goldIconPurchaseError = error.toString();
+      _logger.log('Não foi possível iniciar a compra do ícone dourado: $error',
+          isError: true);
+    }
+    notifyListeners();
+  }
+
+  Future<void> restoreGoldIconPurchase() async {
+    if (!supportsGoldIcon || !_goldIconStoreAvailable || _isRestoringGoldIcon) {
+      return;
+    }
+
+    _goldIconRestoreError = null;
+    _isRestoringGoldIcon = true;
+    notifyListeners();
+    try {
+      await _inAppPurchase.restorePurchases();
+    } catch (error) {
+      _goldIconRestoreError = error.toString();
+      _logger.log(
+          'Não foi possível restaurar a compra do ícone dourado: $error',
+          isError: true);
+    } finally {
+      _isRestoringGoldIcon = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setGoldIconEnabled(bool enabled) async {
+    if (!supportsGoldIcon ||
+        !_goldIconPurchased ||
+        _goldIconEnabled == enabled) {
+      return;
+    }
+
+    try {
+      await _setAndroidGoldIconEnabled(enabled);
+      _goldIconEnabled = enabled;
+      _goldIconChangeError = null;
+      await _persistSettings();
+    } catch (error) {
+      _goldIconChangeError = error.toString();
+      _logger.log('Não foi possível alterar o ícone do aplicativo: $error',
+          isError: true);
+    }
+    notifyListeners();
+  }
+
+  Future<void> _setAndroidGoldIconEnabled(bool enabled) async {
+    final changed = await _goldIconChannel.invokeMethod<bool>(
+      'setGoldIconEnabled',
+      {'enabled': enabled},
+    );
+    if (changed != true) {
+      throw StateError('Android did not confirm the launcher icon change.');
+    }
   }
 
   Future<void> setWindowsPrinterEnabled(bool enabled) async {
@@ -737,6 +973,7 @@ class AppViewModel extends ChangeNotifier {
     _devicesSub?.cancel();
     _receivedSub?.cancel();
     _shareIntentSub?.cancel();
+    _purchaseSubscription?.cancel();
     _discoveryService.dispose();
     _serverService.stop();
     _ippServerService.stop();

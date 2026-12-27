@@ -469,6 +469,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutLicenses => 'About and Licenses';
 
   @override
+  String get privacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get privacyPolicyAction => 'Privacy Policy';
+
+  @override
+  String get privacyPolicyLoadError => 'Could not load the privacy policy.';
+
+  @override
+  String get supportProjectTitle => 'Support Impressione';
+
+  @override
+  String get supportProjectDescription =>
+      'If you would like to support the project, make a one-time purchase of the gold icon. The price is set and displayed by Google Play.';
+
+  @override
+  String goldIconPurchaseButton(String price) {
+    return 'Support for $price';
+  }
+
+  @override
+  String get goldIconProductLoading => 'Checking Google Play...';
+
+  @override
+  String get goldIconStoreUnavailable =>
+      'Google Play is currently unavailable.';
+
+  @override
+  String get goldIconProductUnavailable =>
+      'The support item is unavailable. Please try again later.';
+
+  @override
+  String goldIconPurchaseError(String error) {
+    return 'Could not complete the purchase: $error';
+  }
+
+  @override
+  String get goldIconPurchasePending => 'Waiting for purchase confirmation...';
+
+  @override
+  String get goldIconUnlocked => 'Gold icon unlocked';
+
+  @override
+  String get goldIconEnable => 'Use gold icon';
+
+  @override
+  String get restorePurchases => 'Restore purchases';
+
+  @override
+  String get goldIconRestoring => 'Restoring...';
+
+  @override
+  String goldIconRestoreError(String error) {
+    return 'Could not restore the purchase: $error';
+  }
+
+  @override
+  String goldIconChangeError(String error) {
+    return 'Could not change the app icon: $error';
+  }
+
+  @override
   String get versionDisplay => 'Impressione 1.5 (1.5.0+2)';
 
   @override

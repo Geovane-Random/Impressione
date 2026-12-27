@@ -85,3 +85,9 @@ impressione/
 Este aplicativo integra o repositório **Impressione 1.5** e é distribuído sob a **[Apache License, Version 2.0](../LICENSE)**. Veja [NOTICE](../NOTICE) para a atribuição da camada de rede e descoberta ao projeto [LocalSend](https://github.com/localsend/localsend) (Apache 2.0), adaptada para impressão em rede local.
 
 Na interface do aplicativo, acesse **Configurações → Sobre e Licenças** para abrir a tela nativa de licenças do Flutter (`LicensePage`) com o aviso do Impressione, a atribuição ao LocalSend e as licenças de todas as dependências de pacotes.
+
+## 🔐 Privacidade e apoio no Android
+
+A política em português e inglês é exibida em **Configurações → Sobre e Licenças → Política de Privacidade**. As fontes publicáveis são [`PRIVACY_POLICY.md`](../PRIVACY_POLICY.md) e [`PRIVACY_POLICY_EN.md`](../PRIVACY_POLICY_EN.md); antes de publicar na Play Store, torne o repositório público e cadastre a URL da política na ficha do app.
+
+No Android, a compra única do ícone dourado usa Google Play Billing. Crie no Play Console o produto não consumível `gold_icon_support` por R$ 5,00 e teste a compra em uma faixa interna antes do lançamento. O app exibe o preço localizado retornado pela loja.

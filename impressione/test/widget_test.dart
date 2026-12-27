@@ -9,6 +9,7 @@ import 'package:impressione/data/models/print_job_options.dart';
 import 'package:impressione/l10n/generated/app_localizations.dart';
 import 'package:impressione/services/settings_service.dart';
 import 'package:impressione/ui/view_models/app_view_model.dart';
+import 'package:impressione/ui/views/privacy_policy_page.dart';
 import 'package:impressione/ui/views/send_tab_view.dart';
 import 'package:impressione/ui/views/settings_tab_view.dart';
 import 'package:impressione/ui/widgets/device_card.dart';
@@ -132,6 +133,8 @@ void main() {
       serverEnabled: false,
       launchAtStartup: true,
       windowsPrinterEnabled: true,
+      goldIconPurchased: true,
+      goldIconEnabled: true,
     );
 
     await service.save(toSave);
@@ -147,6 +150,8 @@ void main() {
     expect(loaded.serverEnabled, false);
     expect(loaded.launchAtStartup, true);
     expect(loaded.windowsPrinterEnabled, true);
+    expect(loaded.goldIconPurchased, true);
+    expect(loaded.goldIconEnabled, true);
   });
 
   test('image page orientation follows its dimensions', () {
@@ -301,5 +306,48 @@ void main() {
     await tester.pump();
 
     expect(find.text('Enviar Documentos'), findsOneWidget);
+  });
+
+  testWidgets('Settings opens the privacy policy in the selected language',
+      (WidgetTester tester) async {
+    final vm = AppViewModel();
+    await tester.binding.setSurfaceSize(const Size(900, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: SettingsTabView(viewModel: vm)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final privacyButton = find.text('Política de Privacidade');
+    await tester.ensureVisible(privacyButton);
+    await tester.tap(privacyButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dados tratados no dispositivo'), findsOneWidget);
+    expect(
+        find.textContaining('geovanesousadasilva05@gmail.com'), findsOneWidget);
+  });
+
+  testWidgets('Privacy policy has an English version',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PrivacyPolicyPage(isEnglish: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Data handled on your device'), findsOneWidget);
+    expect(
+        find.textContaining('geovanesousadasilva05@gmail.com'), findsOneWidget);
   });
 }

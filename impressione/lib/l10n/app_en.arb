@@ -137,6 +137,51 @@
   "save": "Save",
   "deviceNameUpdated": "Device name updated successfully.",
   "aboutLicenses": "About and Licenses",
+  "privacyPolicyTitle": "Privacy Policy",
+  "privacyPolicyAction": "Privacy Policy",
+  "privacyPolicyLoadError": "Could not load the privacy policy.",
+  "supportProjectTitle": "Support Impressione",
+  "supportProjectDescription": "If you would like to support the project, make a one-time purchase of the gold icon. The price is set and displayed by Google Play.",
+  "goldIconPurchaseButton": "Support for {price}",
+  "@goldIconPurchaseButton": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "goldIconProductLoading": "Checking Google Play...",
+  "goldIconStoreUnavailable": "Google Play is currently unavailable.",
+  "goldIconProductUnavailable": "The support item is unavailable. Please try again later.",
+  "goldIconPurchaseError": "Could not complete the purchase: {error}",
+  "@goldIconPurchaseError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "goldIconPurchasePending": "Waiting for purchase confirmation...",
+  "goldIconUnlocked": "Gold icon unlocked",
+  "goldIconEnable": "Use gold icon",
+  "restorePurchases": "Restore purchases",
+  "goldIconRestoring": "Restoring...",
+  "goldIconRestoreError": "Could not restore the purchase: {error}",
+  "@goldIconRestoreError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "goldIconChangeError": "Could not change the app icon: {error}",
+  "@goldIconChangeError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "versionDisplay": "Impressione 1.5 (1.5.0+2)",
   "aboutDescription": "Distributed under the Apache License, Version 2.0.\nNetwork and discovery layer adapted from LocalSend (Apache 2.0) for local network printing.",
   "aboutApp": "About the App",

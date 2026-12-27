@@ -14,6 +14,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -29,10 +30,14 @@ TEAL_DARK = "#5EEAD4"
 TILE_BG_LIGHT = (240, 253, 250, 255)   # #F0FDFA - teal-50 (destaca a folha branca)
 TILE_BORDER_LIGHT = (15, 118, 110, 38)  # sutil contorno #0F766E ~15%
 WHITE = (255, 255, 255, 255)
+GOLD = "#D4AF37"
+GOLD_BG = (28, 25, 23, 255)
+GOLD_BORDER = (212, 175, 55, 180)
 
 
 def find_browser() -> str:
     candidates = [
+        shutil.which("google-chrome"),
         shutil.which("chrome"),
         shutil.which("chromium"),
         shutil.which("msedge"),
@@ -203,7 +208,105 @@ def place_glyph(
     return canvas
 
 
+def generate_android_gold_icons(browser: str) -> None:
+    gold_svg = make_resolved_svg(GOLD, paper_fill="#FFF8DC")
+    (ICONS_DIR / "app_icon_gold.svg").write_text(gold_svg, encoding="utf-8")
+    glyph_gold = render_svg_to_png(
+        browser,
+        gold_svg,
+        ICONS_DIR / "_glyph_gold_1024.png",
+        1024,
+    )
+
+    android_res = FLUTTER_ROOT / "android" / "app" / "src" / "main" / "res"
+    legacy_sizes = {
+        "mipmap-mdpi": 48,
+        "mipmap-hdpi": 72,
+        "mipmap-xhdpi": 96,
+        "mipmap-xxhdpi": 144,
+        "mipmap-xxxhdpi": 192,
+    }
+    adaptive_sizes = {
+        "mipmap-mdpi": 108,
+        "mipmap-hdpi": 162,
+        "mipmap-xhdpi": 216,
+        "mipmap-xxhdpi": 324,
+        "mipmap-xxxhdpi": 432,
+    }
+    legacy_icon = place_glyph(
+        glyph_gold,
+        1024,
+        scale=0.80,
+        bg_color=GOLD_BG,
+        rounded_radius_ratio=0.5,
+        margin_ratio=0.04,
+        border_color=GOLD_BORDER,
+    )
+    adaptive_foreground = place_glyph(
+        glyph_gold,
+        1024,
+        scale=0.68,
+        y_offset_ratio=-0.01,
+    )
+
+    for folder, pixels in legacy_sizes.items():
+        output = android_res / folder
+        output.mkdir(parents=True, exist_ok=True)
+        legacy_icon.resize(
+            (pixels, pixels),
+            Image.Resampling.LANCZOS,
+        ).save(output / "ic_launcher_gold.png", "PNG")
+        legacy_icon.resize(
+            (pixels, pixels),
+            Image.Resampling.LANCZOS,
+        ).save(output / "ic_launcher_round_gold.png", "PNG")
+
+    for folder, pixels in adaptive_sizes.items():
+        output = android_res / folder
+        output.mkdir(parents=True, exist_ok=True)
+        adaptive_foreground.resize(
+            (pixels, pixels),
+            Image.Resampling.LANCZOS,
+        ).save(output / "ic_launcher_gold_foreground.png", "PNG")
+
+    anydpi_dir = android_res / "mipmap-anydpi-v26"
+    anydpi_dir.mkdir(parents=True, exist_ok=True)
+    adaptive_icon = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_gold_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_gold_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
+</adaptive-icon>
+"""
+    (anydpi_dir / "ic_launcher_gold.xml").write_text(
+        adaptive_icon,
+        encoding="utf-8",
+    )
+    (anydpi_dir / "ic_launcher_round_gold.xml").write_text(
+        adaptive_icon,
+        encoding="utf-8",
+    )
+
+    values_dir = android_res / "values"
+    values_dir.mkdir(parents=True, exist_ok=True)
+    gold_background = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_gold_background">#1C1917</color>
+</resources>
+"""
+    (values_dir / "ic_launcher_gold_background.xml").write_text(
+        gold_background,
+        encoding="utf-8",
+    )
+    (ICONS_DIR / "_glyph_gold_1024.png").unlink()
+
+
 def main() -> None:
+    if "--gold-only" in sys.argv:
+        generate_android_gold_icons(find_browser())
+        print("Ícones dourados do Android gerados com sucesso!")
+        return
+
     if not SVG_SOURCE.exists():
         raise FileNotFoundError(f"SVG fonte não encontrado: {SVG_SOURCE}")
 
@@ -303,6 +406,7 @@ def main() -> None:
 """
     (anydpi_dir / "ic_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
     (anydpi_dir / "ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
+    generate_android_gold_icons(browser)
 
     values_dir = android_res / "values"
     values_dir.mkdir(parents=True, exist_ok=True)

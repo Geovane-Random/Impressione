@@ -27,6 +27,8 @@ Ele adota nativamente o **Protocolo LocalSend v2**, permitindo que:
 - **🎨 Interface Responsiva (Compose Samples Style):**
   - Layout adaptativo em Flutter com `NavigationRail` no Desktop e `NavigationBar` no Mobile, tema escuro moderno, bordas tonais sutis e chips de status.
 - **🌐 Idiomas:** Interface em português e inglês, selecionados automaticamente pelo idioma do sistema; outros idiomas usam português como padrão.
+- **🔐 Privacidade:** Política em português e inglês disponível em Configurações → Sobre e Licenças. O app não usa conta, anúncios ou analytics; arquivos são trocados diretamente na rede local. Leia [a política em português](PRIVACY_POLICY.md) e [em inglês](PRIVACY_POLICY_EN.md).
+- **🌟 Apoio ao projeto no Android:** compra única opcional via Google Play Billing que desbloqueia o ícone dourado. O SKU é `gold_icon_support`; configure-o como produto não consumível por R$ 5,00 no Play Console. O app mostra o preço fornecido pela Play Store.
 - **🔄 Modo Duplo & Fila de Recebimento:**
   - **Servidor:** Aguarda conexões na rede local, recebe arquivos na aba *Recebidos* e despacha documentos para a impressora selecionada quando a impressão automática está ativa.
   - **Cliente:** Seleciona arquivos locais, consulta impressoras da máquina remota e dispara jobs de impressão com acompanhamento em tempo real.
@@ -57,6 +59,8 @@ Impressione/
 ├── AGENTS.md             # Diretrizes técnicas e arquiteturais para agentes de IA
 ├── LICENSE               # Texto oficial da Apache License, Version 2.0
 ├── NOTICE                # Avisos de atribuição (incluindo LocalSend - Apache 2.0)
+├── PRIVACY_POLICY.md     # Política de privacidade (português)
+├── PRIVACY_POLICY_EN.md  # Política de privacidade (inglês)
 ├── estrutura.txt         # Mapa detalhado de arquivos do repositório
 └── README.md             # Esta documentação
 ```
@@ -139,7 +143,13 @@ Consulte também o [README do Flutter](impressione/README.md) e o manual técnic
 
 ## 📄 Licença e Créditos
 
-Este projeto (Copyright 2026 [Geovane-Random](https://github.com/Geovane-Random)) é distribuído sob a **[Apache License, Version 2.0](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/LICENSE)**. Consulte o arquivo [NOTICE](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/NOTICE) para os avisos completos de atribuição.
+Este projeto (Copyright 2026 [Geovane-Random](https://github.com/Geovane-Random)) é distribuído sob a **[Apache License, Version 2.0](LICENSE)**. Consulte o arquivo [NOTICE](NOTICE) para os avisos completos de atribuição.
 
 - **Créditos ao LocalSend:** A camada de rede, descoberta via Multicast UDP e compatibilidade com o protocolo v2 é inspirada/adaptada do projeto [LocalSend](https://github.com/localsend/localsend) (Apache License 2.0), adaptada pelo **Impressione** para fluxos de impressão em rede local (portas/multicast isolados, metadados de impressoras e despacho manual/automático).
 - **Licenças de dependências:** Dentro do aplicativo Flutter, acesse **Configurações → Sobre e Licenças → Ver Licenças e Avisos** para consultar a licença do Impressione, a atribuição ao LocalSend e todas as licenças das dependências Dart/Flutter. No terminal, você também pode inspecionar a árvore de dependências com `cd impressione && dart pub deps`.
+
+### Publicação na Google Play
+
+- Torne este repositório público antes de usar a política na ficha da loja. URL em português: `https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY.md`; política em inglês: `https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY_EN.md`.
+- No Play Console, crie e ative o produto único não consumível `gold_icon_support` com preço base de R$ 5,00. O valor exibido no app vem da Play Store e pode ser localizado por região.
+- Revise a seção Segurança dos dados no Play Console e mantenha a política atualizada se integrações ou práticas de dados mudarem.

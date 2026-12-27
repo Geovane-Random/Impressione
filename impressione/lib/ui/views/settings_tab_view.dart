@@ -7,6 +7,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../services/printer_settings_service.dart';
 import '../view_models/app_view_model.dart';
 import '../widgets/compose_card.dart';
+import 'privacy_policy_page.dart';
 import '../widgets/status_chip.dart';
 
 class SettingsTabView extends StatefulWidget {
@@ -137,6 +138,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   // Card de Identidade
                   _buildIdentityConfig(context, vm),
                   const SizedBox(height: 16),
+
+                  if (vm.supportsGoldIcon) ...[
+                    _buildSupportConfig(context, vm),
+                    const SizedBox(height: 16),
+                  ],
 
                   // Card Sobre e Licenças
                   _buildAboutConfig(context),
@@ -600,7 +606,137 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 icon: const Icon(Icons.description_outlined, size: 18),
                 label: Text(l10n.viewLicenses),
               ),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PrivacyPolicyPage(
+                        isEnglish: l10n.localeName == 'en',
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                label: Text(l10n.privacyPolicyAction),
+              ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSupportConfig(BuildContext context, AppViewModel vm) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final storeMessage = switch (vm.goldIconStoreStatus) {
+      GoldIconStoreStatus.unavailable ||
+      GoldIconStoreStatus.error =>
+        l10n.goldIconStoreUnavailable,
+      GoldIconStoreStatus.productNotFound => l10n.goldIconProductUnavailable,
+      _ => null,
+    };
+    final canPurchase = vm.goldIconStoreStatus == GoldIconStoreStatus.ready &&
+        vm.goldIconProductPrice != null &&
+        !vm.isGoldIconPurchasePending;
+
+    return ComposeCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.volunteer_activism_rounded,
+                  color: AppTheme.accentAmber),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.supportProjectTitle,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(l10n.supportProjectDescription),
+          const SizedBox(height: 12),
+          if (vm.goldIconPurchased)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.goldIconEnable),
+              subtitle: Text(l10n.goldIconUnlocked),
+              value: vm.goldIconEnabled,
+              onChanged: vm.setGoldIconEnabled,
+            )
+          else
+            FilledButton.icon(
+              onPressed: canPurchase ? vm.purchaseGoldIcon : null,
+              icon: vm.isGoldIconPurchasePending
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.workspace_premium_rounded),
+              label: Text(
+                vm.goldIconProductPrice != null
+                    ? l10n.goldIconPurchaseButton(vm.goldIconProductPrice!)
+                    : switch (vm.goldIconStoreStatus) {
+                        GoldIconStoreStatus.unavailable ||
+                        GoldIconStoreStatus.error =>
+                          l10n.goldIconStoreUnavailable,
+                        GoldIconStoreStatus.productNotFound =>
+                          l10n.goldIconProductUnavailable,
+                        _ => l10n.goldIconProductLoading,
+                      },
+              ),
+            ),
+          if (storeMessage != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              storeMessage,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ],
+          if (vm.goldIconPurchaseError != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.goldIconPurchaseError(vm.goldIconPurchaseError!),
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ],
+          if (vm.goldIconRestoreError != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.goldIconRestoreError(vm.goldIconRestoreError!),
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ],
+          if (vm.goldIconChangeError != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.goldIconChangeError(vm.goldIconChangeError!),
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ],
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: !vm.goldIconStoreAvailable || vm.isRestoringGoldIcon
+                ? null
+                : vm.restoreGoldIconPurchase,
+            icon: vm.isRestoringGoldIcon
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.restore_rounded),
+            label: Text(
+              vm.isRestoringGoldIcon
+                  ? l10n.goldIconRestoring
+                  : l10n.restorePurchases,
+            ),
           ),
         ],
       ),

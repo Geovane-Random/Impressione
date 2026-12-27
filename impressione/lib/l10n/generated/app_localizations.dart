@@ -920,6 +920,108 @@ abstract class AppLocalizations {
   /// **'About and Licenses'**
   String get aboutLicenses;
 
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicyAction;
+
+  /// No description provided for @privacyPolicyLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the privacy policy.'**
+  String get privacyPolicyLoadError;
+
+  /// No description provided for @supportProjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Support Impressione'**
+  String get supportProjectTitle;
+
+  /// No description provided for @supportProjectDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'If you would like to support the project, make a one-time purchase of the gold icon. The price is set and displayed by Google Play.'**
+  String get supportProjectDescription;
+
+  /// No description provided for @goldIconPurchaseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Support for {price}'**
+  String goldIconPurchaseButton(String price);
+
+  /// No description provided for @goldIconProductLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking Google Play...'**
+  String get goldIconProductLoading;
+
+  /// No description provided for @goldIconStoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play is currently unavailable.'**
+  String get goldIconStoreUnavailable;
+
+  /// No description provided for @goldIconProductUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The support item is unavailable. Please try again later.'**
+  String get goldIconProductUnavailable;
+
+  /// No description provided for @goldIconPurchaseError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete the purchase: {error}'**
+  String goldIconPurchaseError(String error);
+
+  /// No description provided for @goldIconPurchasePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for purchase confirmation...'**
+  String get goldIconPurchasePending;
+
+  /// No description provided for @goldIconUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold icon unlocked'**
+  String get goldIconUnlocked;
+
+  /// No description provided for @goldIconEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Use gold icon'**
+  String get goldIconEnable;
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get restorePurchases;
+
+  /// No description provided for @goldIconRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring...'**
+  String get goldIconRestoring;
+
+  /// No description provided for @goldIconRestoreError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore the purchase: {error}'**
+  String goldIconRestoreError(String error);
+
+  /// No description provided for @goldIconChangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change the app icon: {error}'**
+  String goldIconChangeError(String error);
+
   /// No description provided for @versionDisplay.
   ///
   /// In en, this message translates to:

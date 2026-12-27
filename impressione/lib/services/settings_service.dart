@@ -14,6 +14,8 @@ class AppSettings {
   final bool serverEnabled;
   final bool launchAtStartup;
   final bool windowsPrinterEnabled;
+  final bool goldIconPurchased;
+  final bool goldIconEnabled;
 
   const AppSettings({
     this.isolateFromLocalSend = true,
@@ -26,6 +28,8 @@ class AppSettings {
     this.serverEnabled = true,
     this.launchAtStartup = false,
     this.windowsPrinterEnabled = false,
+    this.goldIconPurchased = false,
+    this.goldIconEnabled = false,
   });
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -40,6 +44,8 @@ class AppSettings {
       serverEnabled: json['serverEnabled'] as bool? ?? true,
       launchAtStartup: json['launchAtStartup'] as bool? ?? false,
       windowsPrinterEnabled: json['windowsPrinterEnabled'] as bool? ?? false,
+      goldIconPurchased: json['goldIconPurchased'] as bool? ?? false,
+      goldIconEnabled: json['goldIconEnabled'] as bool? ?? false,
     );
   }
 
@@ -55,6 +61,8 @@ class AppSettings {
       'serverEnabled': serverEnabled,
       'launchAtStartup': launchAtStartup,
       'windowsPrinterEnabled': windowsPrinterEnabled,
+      'goldIconPurchased': goldIconPurchased,
+      'goldIconEnabled': goldIconEnabled,
     };
   }
 }

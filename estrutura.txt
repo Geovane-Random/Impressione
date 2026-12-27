@@ -10,6 +10,8 @@ Impressione/
 ├── run-linux.sh          # Executável de terminal para Linux
 ├── visual-sdk            # Script auxiliar PowerShell para PATH do Flutter e diagnóstico C++
 ├── README.md             # Documentação completa do projeto
+├── PRIVACY_POLICY.md     # Política de privacidade em português (URL da Play após abrir o repo)
+├── PRIVACY_POLICY_EN.md  # Política de privacidade em inglês
 ├── AGENTS.md             # Diretrizes técnicas e arquiteturais para agentes de IA
 ├── LICENSE               # Texto oficial da Apache License, Version 2.0
 ├── NOTICE                # Avisos de atribuição (incluindo LocalSend - Apache 2.0)
@@ -22,8 +24,10 @@ Impressione/
     ├── l10n.yaml          # Configuração do gerador de localização Flutter
     ├── analysis_options.yaml
     ├── README.md
+    ├── assets/privacy/    # Cópias localizadas da política incluídas no app
     ├── assets/icons/
     │   ├── app_icon.svg                # Ícone vetorial oficial (claro/escuro)
+    │   ├── app_icon_gold.svg           # Variante dourada do ícone Android
     │   ├── app_icon_256.png            # Ícone usado na UI do app
     │   ├── ios_AppIcon.appiconset/     # Conjunto pronto para iOS (runner ainda não criado)
     │   └── web/                        # Conjunto pronto para Web (runner ainda não criado)
@@ -32,6 +36,7 @@ Impressione/
     ├── android/
     │   └── app/src/main/
     │       ├── AndroidManifest.xml
+    │       ├── kotlin/com/impressione/app/MainActivity.kt # Canais de impressão e ícone dourado
     │       └── res/                    # Ícones legados, round, adaptive e monochrome
     ├── windows/runner/resources/
     │   └── app_icon.ico                # Ícone multi-resolução (16..256)
@@ -70,4 +75,5 @@ Impressione/
                 ├── receive_tab_view.dart
                 ├── send_tab_view.dart
                 ├── settings_tab_view.dart
+                ├── privacy_policy_page.dart
                 └── devices_logs_tab_view.dart

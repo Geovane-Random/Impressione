@@ -7,7 +7,7 @@
 ## 📌 1. Visão Geral do Projeto
 
 - **Nome:** Impressione 1.5
-- **Licença:** Apache License, Version 2.0 ([`LICENSE`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/LICENSE) e [`NOTICE`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/NOTICE) na raiz, com atribuição ao LocalSend).
+- **Licença:** Apache License, Version 2.0 ([`LICENSE`](LICENSE) e [`NOTICE`](NOTICE) na raiz, com atribuição ao LocalSend).
 - **Objetivo:** Servidor e cliente de impressão em rede local compatível com o ecossistema **LocalSend (Protocolo v2)**.
 - **Arquitetura Atual:** Aplicação nativa multiplataforma em **Flutter (Dart)** localizada em [`impressione/`](impressione/), suportada por scripts de automação em [`scripts/`](scripts/) e compilação na raiz do repositório.
 - **Alvos Suportados:** Desktop (Windows, Linux, macOS) e Mobile (Android).
@@ -23,6 +23,8 @@ impressione/
 ├── pubspec.yaml
 ├── l10n.yaml
 ├── analysis_options.yaml
+├── assets/
+│   └── privacy/                              # Políticas em português e inglês
 └── lib/
     ├── main.dart
     ├── l10n/
@@ -54,6 +56,7 @@ impressione/
             ├── send_tab_view.dart             # Envio de arquivos e seleção de impressora remota
             ├── receive_tab_view.dart          # Histórico e ação sobre arquivos recebidos
             ├── settings_tab_view.dart         # Controle do servidor, impressora local e automações
+            ├── privacy_policy_page.dart       # Política de privacidade localizada
             └── devices_logs_tab_view.dart     # Dispositivos descobertos e logs ao vivo
 ```
 
@@ -78,6 +81,11 @@ impressione/
 ### 2.4. Localização
 - A interface usa `flutter_localizations` e arquivos ARB em `impressione/lib/l10n/`.
 - O idioma segue o locale do sistema (português e inglês); para locales não suportados, o padrão é português. As classes Dart são geradas por `flutter gen-l10n`.
+
+### 2.5. Privacidade e apoio
+- As políticas em `PRIVACY_POLICY.md` e `PRIVACY_POLICY_EN.md` devem permanecer sincronizadas com as cópias incluídas em `impressione/assets/privacy/`.
+- O app troca arquivos por HTTP na rede local, sem TLS; não adicionar analytics ou coleta remota sem atualizar a política e a declaração de Segurança dos dados da Play.
+- No Android, `in_app_purchase` usa o produto não consumível `gold_icon_support`; o Play Console precisa cadastrar o item por R$ 5,00. O launcher troca entre aliases Android e os ícones gerados por `tool/generate_icons.py`.
 
 ---
 
