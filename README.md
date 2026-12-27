@@ -122,11 +122,10 @@ python scripts/build.py --clean apk  # Limpa cache de build antes de compilar
 
 ### Builds no GitHub Actions
 
-Execute **Actions → Build Impressione → Run workflow** ou envie uma tag `v*`.
-O workflow valida o app e gera `impressione-android` (APK + AAB),
+Execute **Actions → Build Impressione → Run workflow** para gerar
+`impressione-android` (APK + AAB),
 `impressione-linux` (DEB), `impressione-macos` (DMG) e `impressione-windows`
-(instalador EXE), disponíveis por 7 dias. Ao enviar uma tag `v*`, os quatro
-pacotes também são anexados à GitHub Release.
+(instalador EXE), disponíveis por 7 dias.
 O Android usa a configuração de assinatura atual do projeto (chave debug).
 
 ### 🛠️ Diagnóstico e Utilitários (`bootstrap.py`)
@@ -158,9 +157,3 @@ Este projeto (Copyright 2026 [Geovane-Random](https://github.com/Geovane-Random)
 
 - **Créditos ao LocalSend:** A camada de rede, descoberta via Multicast UDP e compatibilidade com o protocolo v2 é inspirada/adaptada do projeto [LocalSend](https://github.com/localsend/localsend) (Apache License 2.0), adaptada pelo **Impressione** para fluxos de impressão em rede local (portas/multicast isolados, metadados de impressoras e despacho manual/automático).
 - **Licenças de dependências:** Dentro do aplicativo Flutter, acesse **Configurações → Sobre e Licenças → Ver Licenças e Avisos** para consultar a licença do Impressione, a atribuição ao LocalSend e todas as licenças das dependências Dart/Flutter. No terminal, você também pode inspecionar a árvore de dependências com `cd impressione && dart pub deps`.
-
-### Publicação na Google Play
-
-- O repositório está público e as políticas estão acessíveis para cadastro na ficha da loja. URL em português: `https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY.md`; política em inglês: `https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY_EN.md`.
-- No Play Console, crie e ative o produto único não consumível `gold_icon_support` com preço base de R$ 5,00. O valor exibido no app vem da Play Store e pode ser localizado por região.
-- Revise a seção Segurança dos dados no Play Console e mantenha a política atualizada se integrações ou práticas de dados mudarem.
