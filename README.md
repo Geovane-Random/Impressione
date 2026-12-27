@@ -150,6 +150,6 @@ Este projeto (Copyright 2026 [Geovane-Random](https://github.com/Geovane-Random)
 
 ### Publicação na Google Play
 
-- Torne este repositório público antes de usar a política na ficha da loja. URL em português: `https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY.md`; política em inglês: `https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY_EN.md`.
+- O repositório está público e as políticas estão acessíveis para cadastro na ficha da loja. URL em português: `https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY.md`; política em inglês: `https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY_EN.md`.
 - No Play Console, crie e ative o produto único não consumível `gold_icon_support` com preço base de R$ 5,00. O valor exibido no app vem da Play Store e pode ser localizado por região.
 - Revise a seção Segurança dos dados no Play Console e mantenha a política atualizada se integrações ou práticas de dados mudarem.

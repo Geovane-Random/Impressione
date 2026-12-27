@@ -88,6 +88,6 @@ Na interface do aplicativo, acesse **Configurações → Sobre e Licenças** par
 
 ## 🔐 Privacidade e apoio no Android
 
-A política em português e inglês é exibida em **Configurações → Sobre e Licenças → Política de Privacidade**. As fontes publicáveis são [`PRIVACY_POLICY.md`](../PRIVACY_POLICY.md) e [`PRIVACY_POLICY_EN.md`](../PRIVACY_POLICY_EN.md); antes de publicar na Play Store, torne o repositório público e cadastre a URL da política na ficha do app.
+A política em português e inglês é exibida em **Configurações → Sobre e Licenças → Política de Privacidade**. As fontes publicáveis são [`PRIVACY_POLICY.md`](../PRIVACY_POLICY.md) e [`PRIVACY_POLICY_EN.md`](../PRIVACY_POLICY_EN.md), disponíveis publicamente para cadastro na ficha do app: [português](https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY.md) e [inglês](https://github.com/Geovane-Random/Impressione/blob/main/PRIVACY_POLICY_EN.md).
 
 No Android, a compra única do ícone dourado usa Google Play Billing. Crie no Play Console o produto não consumível `gold_icon_support` por R$ 5,00 e teste a compra em uma faixa interna antes do lançamento. O app exibe o preço localizado retornado pela loja.

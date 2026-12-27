@@ -10,7 +10,7 @@ Impressione/
 ├── run-linux.sh          # Executável de terminal para Linux
 ├── visual-sdk            # Script auxiliar PowerShell para PATH do Flutter e diagnóstico C++
 ├── README.md             # Documentação completa do projeto
-├── PRIVACY_POLICY.md     # Política de privacidade em português (URL da Play após abrir o repo)
+├── PRIVACY_POLICY.md     # Política em português (URL pública para a Play Store)
 ├── PRIVACY_POLICY_EN.md  # Política de privacidade em inglês
 ├── AGENTS.md             # Diretrizes técnicas e arquiteturais para agentes de IA
 ├── LICENSE               # Texto oficial da Apache License, Version 2.0
