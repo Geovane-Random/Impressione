@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          version: 3.44.8
+          flutter-version: 3.44.8
           cache: true
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
@@ -38,7 +38,7 @@ jobs:
           java-version: "17"
       - uses: subosito/flutter-action@v2
         with:
-          version: 3.44.8
+          flutter-version: 3.44.8
           cache: true
       - name: Instalar dependências
         working-directory: impressione
@@ -76,7 +76,7 @@ jobs:
             xvfb x11-utils xauth
       - uses: subosito/flutter-action@v2
         with:
-          version: 3.44.8
+          flutter-version: 3.44.8
           cache: true
       - name: Instalar dependências Flutter
         working-directory: impressione
@@ -109,7 +109,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          version: 3.44.8
+          flutter-version: 3.44.8
           cache: true
       - name: Instalar dependências Flutter
         working-directory: impressione
@@ -148,7 +148,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          version: 3.44.8
+          flutter-version: 3.44.8
           cache: true
       - name: Instalar dependências
         working-directory: impressione
