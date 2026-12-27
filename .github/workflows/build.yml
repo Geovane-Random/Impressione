@@ -223,9 +223,9 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/*.apk
-            artifacts/*.aab
-            artifacts/*.deb
-            artifacts/*.dmg
-            artifacts/*.exe
+            artifacts/**/*.apk
+            artifacts/**/*.aab
+            artifacts/**/*.deb
+            artifacts/**/*.dmg
+            artifacts/**/*.exe
           generate_release_notes: true
