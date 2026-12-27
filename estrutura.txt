@@ -19,8 +19,12 @@ Impressione/
 ├── .aiignore             # Padrões de exclusão de contexto para IA
 ├── .gitignore            # Padrões de exclusão para o Git
 ├── scripts/              # Automação, instalação e launchers
+├── .github/workflows/build.yml # Testes e builds Android, Linux, macOS e Windows
+├── tests/test_build_artifacts.py # Smoke test dos artefatos Android e Windows
+├── tests/linux_deb_smoke_test.py # Validação e abertura real do DEB sob Xvfb
 └── impressione/          # Aplicação principal multiplataforma (Flutter / Dart)
     ├── pubspec.yaml
+    ├── distribute_options.yaml
     ├── l10n.yaml          # Configuração do gerador de localização Flutter
     ├── analysis_options.yaml
     ├── README.md
@@ -43,6 +47,7 @@ Impressione/
     ├── linux/runner/resources/
     │   ├── app_icon.png                # Ícone GTK / bundle Linux (512x512)
     │   └── impressione.desktop
+    ├── linux/packaging/deb/make_config.yaml # Metadados do pacote Debian
     ├── macos/Runner/Assets.xcassets/AppIcon.appiconset/
     └── lib/
         ├── main.dart

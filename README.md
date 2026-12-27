@@ -56,7 +56,9 @@ Impressione/
 │   ├── run-linux.py
 │   ├── run-linux.sh
 │   └── visual-sdk
+├── .github/workflows/build.yml # Testes e builds Android, Linux, macOS e Windows
 ├── AGENTS.md             # Diretrizes técnicas e arquiteturais para agentes de IA
+├── tests/                # Testes rápidos e smoke tests dos artefatos
 ├── LICENSE               # Texto oficial da Apache License, Version 2.0
 ├── NOTICE                # Avisos de atribuição (incluindo LocalSend - Apache 2.0)
 ├── PRIVACY_POLICY.md     # Política de privacidade (português)
@@ -117,6 +119,14 @@ python scripts/build.py linux        # Compila bundle nativo para Linux
 python scripts/build.py apk          # Gera APK Android de release
 python scripts/build.py --clean apk  # Limpa cache de build antes de compilar
 ```
+
+### Builds no GitHub Actions
+
+Execute **Actions → Build Impressione → Run workflow** ou envie uma tag `v*`.
+O workflow valida o app e gera `impressione-android` (APK + AAB),
+`impressione-linux` (DEB), `impressione-macos` (DMG) e `impressione-windows`
+(instalador EXE), disponíveis por 7 dias.
+O Android usa a configuração de assinatura atual do projeto (chave debug).
 
 ### 🛠️ Diagnóstico e Utilitários (`bootstrap.py`)
 

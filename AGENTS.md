@@ -98,6 +98,8 @@ impressione/
 - [`run-windows.bat`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.bat) / [`run-windows.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-windows.py): Launcher rápido para Windows.
 - [`run-linux.sh`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-linux.sh) / [`run-linux.py`](file:///c:/Users/pichau/Desktop/Impressione%201.0%20lts/run-linux.py): Launcher rápido para Linux.
 - [`impressione/tool/generate_icons.py`](impressione/tool/generate_icons.py): Regenera os ícones multiplataforma (Android, Windows, Linux, macOS, iOS e Web) a partir de [`app_icon.svg`](impressione/assets/icons/app_icon.svg).
+- [`.github/workflows/build.yml`](.github/workflows/build.yml): Testes e geração dos artefatos APK, AAB, DEB, DMG e instalador EXE via GitHub Actions.
+- [`tests/test_build_artifacts.py`](tests/test_build_artifacts.py) e [`tests/linux_deb_smoke_test.py`](tests/linux_deb_smoke_test.py): Smoke tests dos pacotes gerados, incluindo inicialização do DEB sob Xvfb.
 
 ---
 

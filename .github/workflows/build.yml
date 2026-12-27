@@ -1,0 +1,209 @@
+name: Build Impressione
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Testes rápidos
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: impressione
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test --reporter compact
+
+  android:
+    name: Android (APK + AAB)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Instalar dependências
+        working-directory: impressione
+        run: flutter pub get
+      - name: Gerar APK e AAB
+        working-directory: impressione
+        run: |
+          flutter build apk --release
+          flutter build appbundle --release
+      - name: Validar APK e AAB
+        run: |
+          python3 tests/test_build_artifacts.py android \
+            --apk impressione/build/app/outputs/flutter-apk/app-release.apk \
+            --aab impressione/build/app/outputs/bundle/release/app-release.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: impressione-android
+          path: |
+            impressione/build/app/outputs/flutter-apk/app-release.apk
+            impressione/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+  linux:
+    name: Linux (pacote DEB)
+    needs: test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar dependências nativas e smoke test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev \
+            liblzma-dev libstdc++-12-dev desktop-file-utils dpkg-dev fakeroot \
+            xvfb x11-utils xauth
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Instalar dependências Flutter
+        working-directory: impressione
+        run: flutter pub get
+      - name: Instalar flutter_distributor
+        run: dart pub global activate flutter_distributor
+      - name: Gerar e validar pacote DEB
+        working-directory: impressione
+        run: |
+          export PATH="$HOME/.pub-cache/bin:$PATH"
+          flutter_distributor release --name=release --jobs=linux-deb --no-skip-clean
+          DEB_PATH="$(find dist -type f -name '*.deb' -print -quit)"
+          test -n "$DEB_PATH"
+          dpkg-deb --info "$DEB_PATH"
+          python3 ../tests/linux_deb_smoke_test.py "$DEB_PATH"
+          mkdir -p ../dist
+          cp "$DEB_PATH" ../dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: impressione-linux
+          path: dist/*.deb
+          if-no-files-found: error
+          retention-days: 7
+
+  macos:
+    name: macOS (imagem DMG)
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Instalar dependências Flutter
+        working-directory: impressione
+        run: flutter pub get
+      - name: Compilar macOS
+        working-directory: impressione
+        run: flutter build macos --release
+      - name: Criar e validar DMG
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="1.5.0"
+          fi
+          mkdir -p dist/dmg_staging
+          APP_PATH="$(find impressione/build/macos/Build/Products/Release -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          cp -R "$APP_PATH" dist/dmg_staging/
+          ln -s /Applications dist/dmg_staging/Applications
+          DMG_PATH="dist/Impressione-macOS-$VERSION.dmg"
+          hdiutil create -volname "Impressione" -srcfolder dist/dmg_staging \
+            -ov -format UDZO "$DMG_PATH"
+          hdiutil verify "$DMG_PATH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: impressione-macos
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Windows (instalador EXE)
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Instalar dependências
+        working-directory: impressione
+        run: flutter pub get
+      - name: Compilar Windows
+        working-directory: impressione
+        run: flutter build windows --release
+      - name: Validar bundle Windows
+        run: |
+          python tests/test_build_artifacts.py windows `
+            --bundle impressione/build/windows/x64/runner/Release
+      - name: Instalar Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Criar instalador
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $version = "${{ github.ref_name }}".TrimStart('v')
+          } else {
+            $version = "1.5.0"
+          }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          @"
+          [Setup]
+          AppName=Impressione
+          AppVersion=$version
+          DefaultDirName={autopf}\Impressione
+          DefaultGroupName=Impressione
+          OutputDir=dist
+          OutputBaseFilename=Impressione-Setup-$version
+          Compression=lzma
+          SolidCompression=yes
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+          SetupIconFile=impressione\windows\runner\resources\app_icon.ico
+
+          [Files]
+          Source: "impressione\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+          [Icons]
+          Name: "{group}\Impressione"; Filename: "{app}\impressione.exe"
+          Name: "{autodesktop}\Impressione"; Filename: "{app}\impressione.exe"; Tasks: desktopicon
+
+          [Tasks]
+          Name: "desktopicon"; Description: "Criar atalho na área de trabalho"; GroupDescription: "Atalhos adicionais:"
+          "@ | Set-Content -Path impressione.iss -Encoding UTF8
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" impressione.iss
+      - name: Validar instalador
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist -Filter *.exe | Select-Object -First 1 -ExpandProperty FullName
+          python tests/test_build_artifacts.py installer --file "$installer"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: impressione-windows
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 7
