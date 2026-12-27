@@ -6,6 +6,8 @@ import 'package:path/path.dart' as p;
 import '../../core/theme/app_theme.dart';
 import '../../data/models/device_model.dart';
 import '../../data/models/print_job_options.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../services/client_transfer_service.dart';
 import '../view_models/app_view_model.dart';
 import '../widgets/compose_card.dart';
 import '../widgets/device_card.dart';
@@ -55,6 +57,7 @@ class _SendTabViewState extends State<SendTabView> {
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return ListenableBuilder(
       listenable: viewModel,
@@ -73,9 +76,9 @@ class _SendTabViewState extends State<SendTabView> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'Enviar Documentos',
-                          style: TextStyle(
+                        Text(
+                          l10n.sendTitle,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.5,
@@ -83,7 +86,7 @@ class _SendTabViewState extends State<SendTabView> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Selecione os arquivos e o nó de destino na rede local.',
+                          l10n.sendSubtitle,
                           style: TextStyle(
                             fontSize: 13,
                             color: theme.colorScheme.onSurface
@@ -96,7 +99,7 @@ class _SendTabViewState extends State<SendTabView> {
                           child: OutlinedButton.icon(
                             onPressed: viewModel.rescanNetwork,
                             icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: const Text('Atualizar Rede'),
+                            label: Text(l10n.refreshNetwork),
                           ),
                         ),
                       ],
@@ -109,9 +112,9 @@ class _SendTabViewState extends State<SendTabView> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Enviar Documentos',
-                                style: TextStyle(
+                              Text(
+                                l10n.sendTitle,
+                                style: const TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -0.5,
@@ -119,7 +122,7 @@ class _SendTabViewState extends State<SendTabView> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Selecione os arquivos e o nó de destino na rede local.',
+                                l10n.sendSubtitle,
                                 style: TextStyle(
                                   fontSize: 13,
                                   color: theme.colorScheme.onSurface
@@ -133,7 +136,7 @@ class _SendTabViewState extends State<SendTabView> {
                         OutlinedButton.icon(
                           onPressed: viewModel.rescanNetwork,
                           icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: const Text('Atualizar Rede'),
+                          label: Text(l10n.refreshNetwork),
                         ),
                       ],
                     ),
@@ -162,25 +165,27 @@ class _SendTabViewState extends State<SendTabView> {
   }
 
   Widget _buildPrintOptionsSection(BuildContext context, bool isNarrow) {
+    final l10n = AppLocalizations.of(context);
     return ComposeCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.tune_rounded, color: AppTheme.primaryColor),
-              SizedBox(width: 8),
+              const Icon(Icons.tune_rounded, color: AppTheme.primaryColor),
+              const SizedBox(width: 8),
               Text(
-                'Opções de Impressão para o Destino',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                l10n.printOptionsTitle,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
             _usesThermalPaper
-                ? 'A altura do rolo é calculada pelo conteúdo. A largura da bobina térmica é fixa; a orientação não se aplica.'
-                : 'Defina as páginas, o papel e o layout. O destino aplica estas opções ao imprimir; páginas se aplica a PDFs.',
+                ? l10n.thermalOptionsDescription
+                : l10n.printOptionsDescription,
             style: TextStyle(
               fontSize: 12,
               color: Theme.of(context)
@@ -198,11 +203,11 @@ class _SendTabViewState extends State<SendTabView> {
                 width: isNarrow ? double.infinity : 210,
                 child: TextField(
                   controller: _pagesController,
-                  decoration: const InputDecoration(
-                    labelText: 'Páginas',
-                    hintText: 'all ou 1-3,5',
-                    helperText: 'Use números a partir de 1.',
-                    prefixIcon: Icon(Icons.pages_outlined),
+                  decoration: InputDecoration(
+                    labelText: l10n.pages,
+                    hintText: l10n.pagesHint,
+                    helperText: l10n.pagesHelper,
+                    prefixIcon: const Icon(Icons.pages_outlined),
                   ),
                 ),
               ),
@@ -211,36 +216,37 @@ class _SendTabViewState extends State<SendTabView> {
                 child: DropdownButtonFormField<String>(
                   initialValue: _paperSize,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Papel',
-                    prefixIcon: Icon(Icons.description_outlined),
+                  decoration: InputDecoration(
+                    labelText: l10n.paper,
+                    prefixIcon: const Icon(Icons.description_outlined),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                         value: 'original',
-                        child: Text('Original / A4 p/ imagem',
+                        child: Text(l10n.originalPaper,
                             overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(
                         value: 'a4',
-                        child: Text('A4', overflow: TextOverflow.ellipsis)),
+                        child: Text(l10n.a4, overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(
                         value: 'letter',
-                        child: Text('Carta', overflow: TextOverflow.ellipsis)),
+                        child:
+                            Text(l10n.letter, overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(
                         value: 'legal',
-                        child: Text('Ofício (Legal)',
-                            overflow: TextOverflow.ellipsis)),
+                        child:
+                            Text(l10n.legal, overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(
                         value: 'thermal_58mm',
-                        child: Text('Térmico 58 mm',
+                        child: Text(l10n.thermal58,
                             overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(
                         value: 'thermal_80mm',
-                        child: Text('Térmico 80 mm',
+                        child: Text(l10n.thermal80,
                             overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(
                         value: 'custom_thermal',
-                        child: Text('Térmico personalizado',
+                        child: Text(l10n.customThermal,
                             overflow: TextOverflow.ellipsis)),
                   ],
                   onChanged: (value) {
@@ -261,13 +267,11 @@ class _SendTabViewState extends State<SendTabView> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                      labelText: 'Largura do rolo (mm)',
-                      helperText:
-                          '${PrintJobOptions.minCustomPaperWidthMm.toInt()}–'
-                          '${PrintJobOptions.maxCustomPaperWidthMm.toInt()} mm',
+                      labelText: l10n.rollWidth,
+                      helperText: l10n.rollWidthRange,
                       errorText: _customPaperWidthIsValid
                           ? null
-                          : 'Informe uma largura válida.',
+                          : l10n.invalidRollWidth,
                       prefixIcon: const Icon(Icons.straighten_rounded),
                     ),
                     onChanged: (_) => setState(() {}),
@@ -278,23 +282,23 @@ class _SendTabViewState extends State<SendTabView> {
                 child: DropdownButtonFormField<String>(
                   initialValue: _orientation,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Orientação',
-                    prefixIcon: Icon(Icons.screen_rotation_outlined),
+                  decoration: InputDecoration(
+                    labelText: l10n.orientation,
+                    prefixIcon: const Icon(Icons.screen_rotation_outlined),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                         value: 'auto',
-                        child: Text('Automática',
+                        child: Text(l10n.automatic,
                             overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(
                         value: 'portrait',
-                        child:
-                            Text('Retrato', overflow: TextOverflow.ellipsis)),
+                        child: Text(l10n.portrait,
+                            overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(
                         value: 'landscape',
-                        child:
-                            Text('Paisagem', overflow: TextOverflow.ellipsis)),
+                        child: Text(l10n.landscape,
+                            overflow: TextOverflow.ellipsis)),
                   ],
                   onChanged: _usesThermalPaper
                       ? null
@@ -310,19 +314,18 @@ class _SendTabViewState extends State<SendTabView> {
                 child: DropdownButtonFormField<String>(
                   initialValue: _scaling,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Ajuste',
-                    prefixIcon: Icon(Icons.fit_screen_outlined),
+                  decoration: InputDecoration(
+                    labelText: l10n.scaling,
+                    prefixIcon: const Icon(Icons.fit_screen_outlined),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                         value: 'fit',
-                        child: Text('Ajustar (sem corte)',
-                            overflow: TextOverflow.ellipsis)),
+                        child: Text(l10n.fit, overflow: TextOverflow.ellipsis)),
                     DropdownMenuItem(
                         value: 'fill',
-                        child: Text('Preencher (cortar)',
-                            overflow: TextOverflow.ellipsis)),
+                        child:
+                            Text(l10n.fill, overflow: TextOverflow.ellipsis)),
                   ],
                   onChanged: (value) {
                     if (value != null) setState(() => _scaling = value);
@@ -338,6 +341,7 @@ class _SendTabViewState extends State<SendTabView> {
 
   Widget _buildFilesSection(BuildContext context, bool isNarrow) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final files = viewModel.selectedFiles;
 
     return ComposeCard(
@@ -387,7 +391,7 @@ class _SendTabViewState extends State<SendTabView> {
                           color: AppTheme.primaryColor),
                       const SizedBox(width: 8),
                       Text(
-                        'Arquivos para Envio (${files.length})',
+                        l10n.filesToSend(files.length),
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700),
                       ),
@@ -403,15 +407,15 @@ class _SendTabViewState extends State<SendTabView> {
                           onPressed: viewModel.clearFiles,
                           icon:
                               const Icon(Icons.delete_sweep_outlined, size: 18),
-                          label: const Text('Limpar'),
+                          label: Text(l10n.clearFiles),
                           style: TextButton.styleFrom(
                               foregroundColor: AppTheme.accentRed),
                         ),
                       ElevatedButton.icon(
                         onPressed: viewModel.pickFiles,
                         icon: const Icon(Icons.add_rounded, size: 18),
-                        label: const Text(
-                          'Adicionar Arquivos',
+                        label: Text(
+                          l10n.addFiles,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -435,8 +439,8 @@ class _SendTabViewState extends State<SendTabView> {
                         const SizedBox(height: 12),
                         Text(
                           _isDraggingFiles
-                              ? 'Solte os arquivos aqui.'
-                              : 'Arraste arquivos de fora ou clique em Adicionar Arquivos.',
+                              ? l10n.dropFilesHere
+                              : l10n.dragDropFiles,
                           style: TextStyle(
                             fontSize: 14,
                             color: theme.colorScheme.onSurface
@@ -491,16 +495,16 @@ class _SendTabViewState extends State<SendTabView> {
                             future: viewModel.pageCountForFile(file),
                             builder: (context, snapshot) {
                               if (snapshot.hasError) {
-                                return const Text('Páginas: indisponível');
+                                return Text(l10n.pagesUnavailable);
                               }
                               if (snapshot.connectionState !=
                                   ConnectionState.done) {
-                                return const Text('Contando páginas...');
+                                return Text(l10n.countingPages);
                               }
                               final count = snapshot.data;
                               if (count == null) return const SizedBox.shrink();
                               return Text(
-                                '$count ${count == 1 ? 'página' : 'páginas'}',
+                                l10n.pageCount(count),
                               );
                             },
                           ),
@@ -522,6 +526,7 @@ class _SendTabViewState extends State<SendTabView> {
 
   Widget _buildDevicesSection(BuildContext context, bool isNarrow) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final devices = viewModel.discoveredDevices;
 
     return Column(
@@ -539,7 +544,7 @@ class _SendTabViewState extends State<SendTabView> {
                 const Icon(Icons.radar_rounded, color: AppTheme.accentGreen),
                 const SizedBox(width: 8),
                 Text(
-                  'Nós Descobertos na Rede (${devices.length})',
+                  l10n.discoveredDevices(devices.length),
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w700),
                 ),
@@ -548,7 +553,7 @@ class _SendTabViewState extends State<SendTabView> {
             TextButton.icon(
               onPressed: () => _showManualIpDialog(context),
               icon: const Icon(Icons.link_rounded, size: 18),
-              label: const Text('Digitar IP Manual'),
+              label: Text(l10n.manualIp),
             ),
           ],
         ),
@@ -562,14 +567,14 @@ class _SendTabViewState extends State<SendTabView> {
                   children: [
                     const CircularProgressIndicator(strokeWidth: 2.5),
                     const SizedBox(height: 16),
-                    const Text(
-                      'Buscando dispositivos Impressione na rede local...',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    Text(
+                      l10n.searchingDevices,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Certifique-se de que o outro nó está ativo na mesma rede Wi-Fi/Ethernet.',
+                      l10n.ensureNetwork,
                       style: TextStyle(
                         fontSize: 12,
                         color:
@@ -616,6 +621,7 @@ class _SendTabViewState extends State<SendTabView> {
   }
 
   Widget _buildActionSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isSending = viewModel.isSending;
     final progress = viewModel.transferProgress;
     final status = viewModel.transferStatus;
@@ -654,9 +660,7 @@ class _SendTabViewState extends State<SendTabView> {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
-                value: isSending
-                    ? progress
-                    : (status.contains('sucesso') ? 1.0 : 0.0),
+                value: isSending ? progress : (progress >= 1 ? 1.0 : 0.0),
                 minHeight: 8,
                 backgroundColor: AppTheme.primaryColor.withValues(alpha: 0.15),
               ),
@@ -669,10 +673,25 @@ class _SendTabViewState extends State<SendTabView> {
                       printOptions: PrintJobOptions(
                         pages: _pagesController.text,
                         paperSize: _paperSize,
-                        customPaperWidthMm: _customPaperWidthMm ?? double.nan,
+                        customPaperWidthMm: _customPaperWidthMm ?? 80,
                         orientation: _orientation,
                         scaling: _scaling,
                       ),
+                      invalidPageRangeMessage: l10n.invalidPageRange,
+                      localizeStatus: (key, {fileName, percent}) =>
+                          switch (key) {
+                        TransferStatusKey.starting => l10n.transferStarting,
+                        TransferStatusKey.awaitingApproval =>
+                          l10n.awaitingApproval,
+                        TransferStatusKey.handshakeFailed =>
+                          l10n.handshakeFailed,
+                        TransferStatusKey.sendingFile => l10n.sendingFile(
+                            fileName ?? '',
+                            percent ?? 0,
+                          ),
+                        TransferStatusKey.completed => l10n.transferComplete,
+                        TransferStatusKey.failed => l10n.transferFailed,
+                      },
                     )
                 : null,
             icon: isSending
@@ -685,10 +704,12 @@ class _SendTabViewState extends State<SendTabView> {
                 : const Icon(Icons.send_rounded),
             label: Text(
               isSending
-                  ? 'Transferindo...'
+                  ? l10n.sending
                   : (viewModel.selectedDevice == null
-                      ? 'Selecione um nó de destino para enviar'
-                      : 'Enviar para ${viewModel.selectedDevice!.alias}'),
+                      ? l10n.selectDeviceToSend
+                      : l10n.sendToDevice(
+                          viewModel.selectedDevice!.alias,
+                        )),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -699,6 +720,7 @@ class _SendTabViewState extends State<SendTabView> {
   }
 
   void _showManualIpDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final ipController = TextEditingController();
     final portController =
         TextEditingController(text: '${viewModel.serverPort}');
@@ -706,24 +728,24 @@ class _SendTabViewState extends State<SendTabView> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Conectar via IP Manual'),
+        title: Text(l10n.connectManualIp),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: ipController,
-              decoration: const InputDecoration(
-                labelText: 'Endereço IP (ex: 192.168.1.50)',
-                prefixIcon: Icon(Icons.lan_outlined),
+              decoration: InputDecoration(
+                labelText: l10n.ipAddressExample,
+                prefixIcon: const Icon(Icons.lan_outlined),
               ),
               keyboardType: TextInputType.datetime,
             ),
             const SizedBox(height: 12),
             TextField(
               controller: portController,
-              decoration: const InputDecoration(
-                labelText: 'Porta',
-                prefixIcon: Icon(Icons.numbers_rounded),
+              decoration: InputDecoration(
+                labelText: l10n.port,
+                prefixIcon: const Icon(Icons.numbers_rounded),
               ),
               keyboardType: TextInputType.number,
             ),
@@ -732,7 +754,7 @@ class _SendTabViewState extends State<SendTabView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(l10n.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -741,7 +763,7 @@ class _SendTabViewState extends State<SendTabView> {
                   viewModel.serverPort;
               if (ip.isNotEmpty) {
                 final manualDevice = DeviceModel(
-                  alias: 'Nó Manual ($ip)',
+                  alias: l10n.manualNode(ip),
                   ip: ip,
                   port: port,
                 );
@@ -749,7 +771,7 @@ class _SendTabViewState extends State<SendTabView> {
                 Navigator.pop(ctx);
               }
             },
-            child: const Text('Conectar'),
+            child: Text(l10n.connect),
           ),
         ],
       ),

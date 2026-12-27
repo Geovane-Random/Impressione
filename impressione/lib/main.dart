@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'ui/view_models/app_view_model.dart';
 import 'ui/views/home_screen.dart';
@@ -51,11 +52,13 @@ class ImpressioneApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Impressione - Wireless Print Server',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: HomeScreen(viewModel: viewModel),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/received_file.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../view_models/app_view_model.dart';
 import '../widgets/status_chip.dart';
 import 'devices_logs_tab_view.dart';
@@ -81,6 +82,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
     final file = _pendingFileNotices.removeFirst();
     final token = Object();
+    final l10n = AppLocalizations.of(context);
     _showingNotice = file;
     _showingNoticeToken = token;
     final colorScheme = Theme.of(context).colorScheme;
@@ -109,7 +111,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Arquivo recebido',
+                        l10n.receivedNoticeTitle,
                         style: TextStyle(
                           color: colorScheme.onSurface,
                           fontWeight: FontWeight.w700,
@@ -127,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ],
             ),
             action: SnackBarAction(
-              label: 'VER',
+              label: l10n.view,
               textColor: colorScheme.primary,
               onPressed: () => setState(() => _currentIndex = 1),
             ),
@@ -171,6 +173,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
+    final l10n = AppLocalizations.of(context);
 
     return ListenableBuilder(
       listenable: vm,
@@ -193,7 +196,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     // Navigation Rail Lateral para Desktop
                     NavigationRail(
                       selectedIndex: _currentIndex,
-                      onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
+                      onDestinationSelected: (idx) =>
+                          setState(() => _currentIndex = idx),
                       minWidth: 72,
                       minExtendedWidth: 220,
                       extended: constraints.maxWidth >= 960,
@@ -213,10 +217,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             ),
                             if (constraints.maxWidth >= 960) ...[
                               const SizedBox(width: 12),
-                              const Column(
+                              Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  const Text(
                                     'Impressione',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
@@ -225,8 +229,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                     ),
                                   ),
                                   Text(
-                                    '1.5 • Flutter',
-                                    style: TextStyle(
+                                    l10n.appVersionShort,
+                                    style: const TextStyle(
                                       fontSize: 11,
                                       color: Color(0xFF64748B),
                                     ),
@@ -246,13 +250,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 StatusChip(
-                                  label: vm.isServerRunning ? 'Ativo' : 'Parado',
-                                  color: vm.isServerRunning ? AppTheme.accentGreen : AppTheme.accentRed,
+                                  label: vm.isServerRunning
+                                      ? l10n.active
+                                      : l10n.stopped,
+                                  color: vm.isServerRunning
+                                      ? AppTheme.accentGreen
+                                      : AppTheme.accentRed,
                                 ),
                                 const SizedBox(height: 8),
                                 if (vm.isolateFromLocalSend)
-                                  const StatusChip(
-                                    label: 'Isolado',
+                                  StatusChip(
+                                    label: l10n.isolated,
                                     color: AppTheme.primaryColor,
                                   ),
                               ],
@@ -260,26 +268,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                         ),
                       ),
-                      destinations: const [
+                      destinations: [
                         NavigationRailDestination(
-                          icon: Icon(Icons.send_outlined),
-                          selectedIcon: Icon(Icons.send_rounded),
-                          label: Text('Enviar'),
+                          icon: const Icon(Icons.send_outlined),
+                          selectedIcon: const Icon(Icons.send_rounded),
+                          label: Text(l10n.navSend),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.inbox_outlined),
-                          selectedIcon: Icon(Icons.inbox_rounded),
-                          label: Text('Receber'),
+                          icon: const Icon(Icons.inbox_outlined),
+                          selectedIcon: const Icon(Icons.inbox_rounded),
+                          label: Text(l10n.navReceive),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.tune_outlined),
-                          selectedIcon: Icon(Icons.tune_rounded),
-                          label: Text('Configurações'),
+                          icon: const Icon(Icons.tune_outlined),
+                          selectedIcon: const Icon(Icons.tune_rounded),
+                          label: Text(l10n.navSettings),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.terminal_outlined),
-                          selectedIcon: Icon(Icons.terminal_rounded),
-                          label: Text('Logs'),
+                          icon: const Icon(Icons.terminal_outlined),
+                          selectedIcon: const Icon(Icons.terminal_rounded),
+                          label: Text(l10n.navLogs),
                         ),
                       ],
                     ),
@@ -308,15 +316,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Text('Impressione', style: TextStyle(fontWeight: FontWeight.w800)),
+                    const Text('Impressione',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
                   ],
                 ),
                 actions: [
                   Padding(
                     padding: const EdgeInsets.only(right: 16),
                     child: StatusChip(
-                      label: vm.isServerRunning ? 'Online' : 'Offline',
-                      color: vm.isServerRunning ? AppTheme.accentGreen : AppTheme.accentRed,
+                      label: vm.isServerRunning ? l10n.online : l10n.offline,
+                      color: vm.isServerRunning
+                          ? AppTheme.accentGreen
+                          : AppTheme.accentRed,
                     ),
                   ),
                 ],
@@ -324,27 +335,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               body: views[_currentIndex],
               bottomNavigationBar: NavigationBar(
                 selectedIndex: _currentIndex,
-                onDestinationSelected: (idx) => setState(() => _currentIndex = idx),
-                destinations: const [
+                onDestinationSelected: (idx) =>
+                    setState(() => _currentIndex = idx),
+                destinations: [
                   NavigationDestination(
-                    icon: Icon(Icons.send_outlined),
-                    selectedIcon: Icon(Icons.send_rounded),
-                    label: 'Enviar',
+                    icon: const Icon(Icons.send_outlined),
+                    selectedIcon: const Icon(Icons.send_rounded),
+                    label: l10n.navSend,
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.inbox_outlined),
-                    selectedIcon: Icon(Icons.inbox_rounded),
-                    label: 'Receber',
+                    icon: const Icon(Icons.inbox_outlined),
+                    selectedIcon: const Icon(Icons.inbox_rounded),
+                    label: l10n.navReceive,
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.tune_outlined),
-                    selectedIcon: Icon(Icons.tune_rounded),
-                    label: 'Configurações',
+                    icon: const Icon(Icons.tune_outlined),
+                    selectedIcon: const Icon(Icons.tune_rounded),
+                    label: l10n.navSettings,
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.terminal_outlined),
-                    selectedIcon: Icon(Icons.terminal_rounded),
-                    label: 'Logs',
+                    icon: const Icon(Icons.terminal_outlined),
+                    selectedIcon: const Icon(Icons.terminal_rounded),
+                    label: l10n.navLogs,
                   ),
                 ],
               ),

@@ -578,6 +578,8 @@ class AppViewModel extends ChangeNotifier {
 
   Future<bool> sendFiles({
     PrintJobOptions printOptions = const PrintJobOptions(),
+    required TransferStatusLocalizer localizeStatus,
+    required String invalidPageRangeMessage,
   }) async {
     if (_selectedDevice == null) {
       _logger.log('Selecione um nó de destino antes de enviar!', isError: true);
@@ -589,8 +591,8 @@ class AppViewModel extends ChangeNotifier {
     }
     try {
       printOptions.selectedPageIndexes();
-    } on FormatException catch (error) {
-      _transferStatus = error.message.toString();
+    } on FormatException {
+      _transferStatus = invalidPageRangeMessage;
       _logger.log(_transferStatus, isError: true);
       notifyListeners();
       return false;
@@ -598,13 +600,14 @@ class AppViewModel extends ChangeNotifier {
 
     _isSending = true;
     _transferProgress = 0.0;
-    _transferStatus = 'Iniciando transferência...';
+    _transferStatus = localizeStatus(TransferStatusKey.starting);
     notifyListeners();
 
     final success = await _clientService.sendFiles(
       target: _selectedDevice!,
       files: _selectedFiles,
       self: getSelfDeviceModel(),
+      localizeStatus: localizeStatus,
       printOptions: printOptions,
       onProgress: (progress, status) {
         _transferProgress = progress;
@@ -616,7 +619,7 @@ class AppViewModel extends ChangeNotifier {
     _isSending = false;
     if (success) {
       _selectedFiles.clear();
-      _transferStatus = 'Envio concluído com sucesso!';
+      _transferStatus = localizeStatus(TransferStatusKey.completed);
     }
     notifyListeners();
     return success;

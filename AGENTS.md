@@ -21,9 +21,13 @@
 ```text
 impressione/
 ├── pubspec.yaml
+├── l10n.yaml
 ├── analysis_options.yaml
 └── lib/
     ├── main.dart
+    ├── l10n/
+    │   ├── app_en.arb / app_pt.arb              # Traduções mantidas em ARB
+    │   └── generated/                            # AppLocalizations gerado pelo Flutter
     ├── core/
     │   ├── constants/network_constants.dart # Porta (53317), Multicast (224.0.0.167) e constantes
     │   ├── theme/app_theme.dart               # Design System escuro/claro estilo Compose Samples
@@ -70,6 +74,10 @@ impressione/
 
 ### 2.3. Motor de Impressão Multiplataforma
 - Implementado em [`print_service.dart`](impressione/lib/services/print_service.dart) utilizando `package:printing` e `package:pdf` para listagem de impressoras e impressão direta de PDFs, imagens e textos.
+
+### 2.4. Localização
+- A interface usa `flutter_localizations` e arquivos ARB em `impressione/lib/l10n/`.
+- O idioma segue o locale do sistema (português e inglês); para locales não suportados, o padrão é português. As classes Dart são geradas por `flutter gen-l10n`.
 
 ---
 

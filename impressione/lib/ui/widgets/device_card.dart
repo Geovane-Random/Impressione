@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/device_model.dart';
+import '../../l10n/generated/app_localizations.dart';
 import 'compose_card.dart';
 import 'status_chip.dart';
 
@@ -19,6 +20,7 @@ class DeviceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return ComposeCard(
       isSelected: isSelected,
@@ -37,7 +39,8 @@ class DeviceCard extends StatelessWidget {
                       ? theme.colorScheme.primary.withValues(alpha: 0.15)
                       : (device.isImpressione
                           ? AppTheme.accentGreen.withValues(alpha: 0.12)
-                          : theme.colorScheme.secondary.withValues(alpha: 0.12)),
+                          : theme.colorScheme.secondary
+                              .withValues(alpha: 0.12)),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
@@ -74,7 +77,8 @@ class DeviceCard extends StatelessWidget {
                       '${device.ip}:${device.port}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
                         fontFamily: 'monospace',
                       ),
                       maxLines: 1,
@@ -115,8 +119,8 @@ class DeviceCard extends StatelessWidget {
                   icon: Icons.local_printshop_outlined,
                 ),
               if (device.autoPrint)
-                const StatusChip(
-                  label: 'Auto-Print',
+                StatusChip(
+                  label: l10n.autoPrintTag,
                   color: AppTheme.accentAmber,
                 ),
             ],

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../services/printer_settings_service.dart';
 import '../view_models/app_view_model.dart';
 import '../widgets/compose_card.dart';
@@ -37,6 +38,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   }
 
   Future<void> _openPrinterSettings() async {
+    final l10n = AppLocalizations.of(context);
     try {
       if (Platform.isAndroid) {
         await _androidPrintSettingsChannel
@@ -49,7 +51,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Não foi possível abrir as configurações de impressão: ${error.message ?? error.code}',
+            l10n.openPrintSettingsError(error.message ?? error.code),
           ),
         ),
       );
@@ -58,21 +60,22 @@ class _SettingsTabViewState extends State<SettingsTabView> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Não foi possível abrir as configurações de impressoras: $error',
+            l10n.openPrinterSettingsError(error),
           ),
         ),
       );
     } on StateError catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message.toString())),
+        SnackBar(
+          content: Text(l10n.openPrinterSettingsError(error.message)),
+        ),
       );
     } on MissingPluginException {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content:
-              Text('Configurações de impressão não disponíveis neste Android.'),
+        SnackBar(
+          content: Text(l10n.printSettingsUnavailable),
         ),
       );
     }
@@ -82,6 +85,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final vm = widget.viewModel;
+    final l10n = AppLocalizations.of(context);
 
     return ListenableBuilder(
       listenable: vm,
@@ -95,9 +99,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Configurações',
-                    style: TextStyle(
+                  Text(
+                    l10n.settingsTitle,
+                    style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.5,
@@ -105,7 +109,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Ajuste o isolamento de rede, servidor e preferências de impressão.',
+                    l10n.settingsSubtitle,
                     style: TextStyle(
                       fontSize: 13,
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -146,6 +150,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   }
 
   Widget _buildIsolationConfig(BuildContext context, AppViewModel vm) {
+    final l10n = AppLocalizations.of(context);
     final isIsolated = vm.isolateFromLocalSend;
 
     return ComposeCard(
@@ -155,15 +160,16 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Row(
                   children: [
-                    Icon(Icons.shield_rounded, color: AppTheme.primaryColor),
-                    SizedBox(width: 8),
+                    const Icon(Icons.shield_rounded,
+                        color: AppTheme.primaryColor),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Isolamento de Rede',
-                        style: TextStyle(
+                        l10n.networkIsolation,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -173,7 +179,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               ),
               const SizedBox(width: 8),
               StatusChip(
-                label: isIsolated ? 'Isolado' : 'Híbrido',
+                label: isIsolated ? l10n.isolated : l10n.hybrid,
                 color:
                     isIsolated ? AppTheme.primaryColor : AppTheme.accentAmber,
               ),
@@ -182,12 +188,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           const SizedBox(height: 14),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Isolar do LocalSend Oficial',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text(
-              'Opera em porta e canal Multicast próprios do Impressione (53388 / 224.0.0.188). '
-              'Impede que instâncias oficiais do LocalSend interfiram na rede ou causem conflitos de porta.',
-            ),
+            title: Text(l10n.isolateOfficialLocalSend,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(l10n.isolateDescription),
             value: isIsolated,
             onChanged: (val) => vm.setIsolateFromLocalSend(val),
           ),
@@ -197,6 +200,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   }
 
   Widget _buildServerConfig(BuildContext context, AppViewModel vm) {
+    final l10n = AppLocalizations.of(context);
     return ComposeCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -204,15 +208,16 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Row(
                   children: [
-                    Icon(Icons.dns_rounded, color: AppTheme.secondaryColor),
-                    SizedBox(width: 8),
+                    const Icon(Icons.dns_rounded,
+                        color: AppTheme.secondaryColor),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Servidor de Rede',
-                        style: TextStyle(
+                        l10n.networkServer,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -222,7 +227,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               ),
               const SizedBox(width: 8),
               StatusChip(
-                label: vm.isServerRunning ? 'Online' : 'Offline',
+                label: vm.isServerRunning ? l10n.online : l10n.offline,
                 color: vm.isServerRunning
                     ? AppTheme.accentGreen
                     : AppTheme.accentRed,
@@ -232,10 +237,9 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           const SizedBox(height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Ativar Servidor de Recebimento',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text(
-                'Permite que outros aparelhos na rede enviem arquivos para impressão.'),
+            title: Text(l10n.enableReceiveServer,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(l10n.enableReceiveServerDescription),
             value: vm.serverEnabled,
             onChanged: (val) => vm.toggleServer(val),
           ),
@@ -246,8 +250,8 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Endereço IP Local',
-                        style: TextStyle(
+                    Text(l10n.localIpAddress,
+                        style: const TextStyle(
                             fontSize: 12, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
                     Text(
@@ -263,8 +267,8 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Porta Ativa',
-                        style: TextStyle(
+                    Text(l10n.activePort,
+                        style: const TextStyle(
                             fontSize: 12, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 4),
                     Text(
@@ -284,6 +288,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   }
 
   Widget _buildPrinterConfig(BuildContext context, AppViewModel vm) {
+    final l10n = AppLocalizations.of(context);
     return ComposeCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,15 +296,16 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Row(
                   children: [
-                    Icon(Icons.print_rounded, color: AppTheme.accentGreen),
-                    SizedBox(width: 8),
+                    const Icon(Icons.print_rounded,
+                        color: AppTheme.accentGreen),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Configuração da Impressora',
-                        style: TextStyle(
+                        l10n.printerConfiguration,
+                        style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -310,20 +316,20 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               OutlinedButton.icon(
                 onPressed: vm.refreshPrinters,
                 icon: const Icon(Icons.refresh_rounded, size: 16),
-                label: const Text('Atualizar'),
+                label: Text(l10n.refreshNetwork),
               ),
             ],
           ),
           const SizedBox(height: 16),
           if (vm.printers.isEmpty && !Platform.isAndroid)
-            const Text(
-              'Nenhuma impressora física detectada no sistema operacional.',
-              style: TextStyle(
+            Text(
+              l10n.noPhysicalPrinters,
+              style: const TextStyle(
                   color: AppTheme.accentAmber, fontWeight: FontWeight.w600),
             )
           else if (vm.printers.isNotEmpty) ...[
-            const Text('Impressora Padrão para Recebimento:',
-                style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(l10n.defaultPrinterForReceiving,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               initialValue:
@@ -335,7 +341,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 return DropdownMenuItem<String>(
                   value: p.name,
                   child: Text(
-                    '${p.name}${p.isDefault ? " (Padrão do SO)" : ""}',
+                    '${p.name}${p.isDefault ? " ${l10n.defaultFromOs}" : ""}',
                     overflow: TextOverflow.ellipsis,
                   ),
                 );
@@ -345,10 +351,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               },
             ),
           ],
-          if (Platform.isAndroid)
-            const Text(
-              'As impressoras são detectadas e selecionadas pelo diálogo nativo do Android.',
-            ),
+          if (Platform.isAndroid) Text(l10n.androidPrinterNote),
           if (Platform.isAndroid || PrinterSettingsService.isDesktopSupported)
             Align(
               alignment: Alignment.centerLeft,
@@ -359,8 +362,8 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   icon: const Icon(Icons.settings_outlined, size: 18),
                   label: Text(
                     Platform.isAndroid
-                        ? 'Gerenciar serviços de impressão'
-                        : 'Gerenciar impressoras do sistema',
+                        ? l10n.manageAndroidPrintServices
+                        : l10n.manageSystemPrinters,
                   ),
                 ),
               ),
@@ -368,14 +371,11 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           if (vm.supportsWindowsPrinter)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Disponibilizar como impressora no Windows',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              title: Text(
+                l10n.windowsPrinterTitle,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
-              subtitle: const Text(
-                'Registra uma fila IPP do Impressione. O Windows pode pedir confirmação administrativa; '
-                'o app precisa estar aberto ou iniciar com o Windows.',
-              ),
+              subtitle: Text(l10n.windowsPrinterDescription),
               value: vm.windowsPrinterEnabled,
               onChanged: (value) async {
                 try {
@@ -385,7 +385,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'Não foi possível atualizar a fila do Windows: $error',
+                        l10n.windowsPrinterUpdateError(error),
                       ),
                     ),
                   );
@@ -395,28 +395,25 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           const SizedBox(height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Impressão Automática ao Receber',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text(
-                'Imprime documentos e imagens imediatamente no spooler assim que o upload for finalizado.'),
+            title: Text(l10n.autoPrintOnReceive,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(l10n.autoPrintSettingsDescription),
             value: vm.autoPrint,
             onChanged: (val) => vm.setAutoPrint(val),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Impressão Direta',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text(
-                'Envia direto para a impressora. Desative para abrir a pré-visualização e ajustar a impressão.'),
+            title: Text(l10n.directPrint,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(l10n.directPrintDescription),
             value: vm.directPrint,
             onChanged: (val) => vm.setDirectPrint(val),
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Excluir Arquivo Temporário Após Impressão',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text(
-                'Remove o arquivo da pasta temporária após envio bem-sucedido para a fila de impressão.'),
+            title: Text(l10n.deleteTemporaryFile,
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(l10n.deleteTemporaryFileDescription),
             value: vm.deleteAfterPrint,
             onChanged: (val) => vm.setDeleteAfterPrint(val),
           ),
@@ -427,7 +424,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               onPressed:
                   vm.selectedPrinter.isNotEmpty ? () => vm.testPrint() : null,
               icon: const Icon(Icons.text_snippet_outlined, size: 18),
-              label: const Text('Imprimir Página de Teste'),
+              label: Text(l10n.testPrint),
             ),
           ),
         ],
@@ -436,31 +433,31 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   }
 
   Widget _buildStartupConfig(BuildContext context, AppViewModel vm) {
+    final l10n = AppLocalizations.of(context);
     return ComposeCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.power_settings_new_rounded,
+              const Icon(Icons.power_settings_new_rounded,
                   color: AppTheme.primaryColor),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
-                'Inicialização do Sistema',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                l10n.startupConfiguration,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ],
           ),
           const SizedBox(height: 12),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text(
-              'Iniciar com o sistema',
-              style: TextStyle(fontWeight: FontWeight.w600),
+            title: Text(
+              l10n.launchAtStartup,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            subtitle: const Text(
-              'Abre o Impressione ao entrar na sua sessão do Windows, Linux ou macOS.',
-            ),
+            subtitle: Text(l10n.launchAtStartupDescription),
             value: vm.launchAtStartup,
             onChanged: (value) async {
               try {
@@ -470,7 +467,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Não foi possível alterar a inicialização automática: $error',
+                      l10n.launchAtStartupError(error),
                     ),
                   ),
                 );
@@ -483,17 +480,19 @@ class _SettingsTabViewState extends State<SettingsTabView> {
   }
 
   Widget _buildIdentityConfig(BuildContext context, AppViewModel vm) {
+    final l10n = AppLocalizations.of(context);
     return ComposeCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.badge_rounded, color: AppTheme.primaryLight),
-              SizedBox(width: 8),
+              const Icon(Icons.badge_rounded, color: AppTheme.primaryLight),
+              const SizedBox(width: 8),
               Text(
-                'Nome do Dispositivo na Rede (Alias)',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                l10n.networkDeviceName,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -503,8 +502,8 @@ class _SettingsTabViewState extends State<SettingsTabView> {
               Expanded(
                 child: TextField(
                   controller: _aliasController,
-                  decoration: const InputDecoration(
-                    hintText: 'Digite o nome do nó',
+                  decoration: InputDecoration(
+                    hintText: l10n.enterNodeName,
                   ),
                 ),
               ),
@@ -513,12 +512,12 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 onPressed: () {
                   vm.setAlias(_aliasController.text);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text(
-                            'Nome do dispositivo atualizado com sucesso!')),
+                    SnackBar(
+                      content: Text(l10n.deviceNameUpdated),
+                    ),
                   );
                 },
-                child: const Text('Salvar'),
+                child: Text(l10n.save),
               ),
             ],
           ),
@@ -529,34 +528,35 @@ class _SettingsTabViewState extends State<SettingsTabView> {
 
   Widget _buildAboutConfig(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return ComposeCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.info_outline_rounded, color: AppTheme.primaryColor),
-              SizedBox(width: 8),
+              const Icon(Icons.info_outline_rounded,
+                  color: AppTheme.primaryColor),
+              const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  'Sobre e Licenças',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  l10n.aboutLicenses,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w700),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Impressione 1.5 (1.5.0+2)',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          Text(
+            l10n.versionDisplay,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
-            'Distribuído sob a Apache License, Version 2.0.\n'
-            'Camada de rede e descoberta adaptada do LocalSend (Apache 2.0) '
-            'para fluxos de impressão em rede local.',
+            l10n.aboutDescription,
             style: TextStyle(
               fontSize: 13,
               color: theme.colorScheme.onSurface.withValues(alpha: 0.72),
@@ -571,8 +571,8 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 onPressed: () {
                   showAboutDialog(
                     context: context,
-                    applicationName: 'Impressione',
-                    applicationVersion: '1.5 (1.5.0+2)',
+                    applicationName: l10n.appName,
+                    applicationVersion: l10n.applicationVersion,
                     applicationIcon: ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: Image.asset(
@@ -582,31 +582,23 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                         fit: BoxFit.cover,
                       ),
                     ),
-                    applicationLegalese:
-                        'Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\n'
-                        'Licenciado sob Apache License, Version 2.0.\n'
-                        'Camada de rede/descoberta atribuída ao LocalSend (Apache 2.0) '
-                        'e adaptada para impressão em rede local.',
+                    applicationLegalese: l10n.applicationLegalese,
                   );
                 },
                 icon: const Icon(Icons.info_rounded, size: 18),
-                label: const Text('Sobre o App'),
+                label: Text(l10n.aboutApp),
               ),
               ElevatedButton.icon(
                 onPressed: () {
                   showLicensePage(
                     context: context,
-                    applicationName: 'Impressione',
-                    applicationVersion: '1.5 (1.5.0+2)',
-                    applicationLegalese:
-                        'Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\n'
-                        'Licenciado sob Apache License, Version 2.0.\n'
-                        'Consulte LICENSE e NOTICE na raiz do repositório para os termos '
-                        'completos e atribuição ao LocalSend (Apache 2.0).',
+                    applicationName: l10n.appName,
+                    applicationVersion: l10n.applicationVersion,
+                    applicationLegalese: l10n.licensePageLegalese,
                   );
                 },
                 icon: const Icon(Icons.description_outlined, size: 18),
-                label: const Text('Ver Licenças e Avisos'),
+                label: Text(l10n.viewLicenses),
               ),
             ],
           ),

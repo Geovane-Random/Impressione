@@ -19,6 +19,7 @@ Impressione/
 ├── scripts/              # Automação, instalação e launchers
 └── impressione/          # Aplicação principal multiplataforma (Flutter / Dart)
     ├── pubspec.yaml
+    ├── l10n.yaml          # Configuração do gerador de localização Flutter
     ├── analysis_options.yaml
     ├── README.md
     ├── assets/icons/
@@ -40,6 +41,10 @@ Impressione/
     ├── macos/Runner/Assets.xcassets/AppIcon.appiconset/
     └── lib/
         ├── main.dart
+        ├── l10n/
+        │   ├── app_en.arb
+        │   ├── app_pt.arb
+        │   └── generated/  # AppLocalizations gerado pelo Flutter
         ├── core/
         │   ├── constants/network_constants.dart
         │   ├── theme/app_theme.dart

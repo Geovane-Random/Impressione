@@ -6,6 +6,7 @@ import 'package:impressione/data/models/device_model.dart';
 import 'package:impressione/core/constants/network_constants.dart';
 import 'package:impressione/services/print_service.dart';
 import 'package:impressione/data/models/print_job_options.dart';
+import 'package:impressione/l10n/generated/app_localizations.dart';
 import 'package:impressione/services/settings_service.dart';
 import 'package:impressione/ui/view_models/app_view_model.dart';
 import 'package:impressione/ui/views/send_tab_view.dart';
@@ -58,6 +59,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SendTabView(viewModel: vm),
         ),
@@ -84,6 +88,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -100,7 +107,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Auto-Print'), findsOneWidget);
+    expect(find.text('Impressão Automática'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -234,6 +241,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('pt'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SettingsTabView(viewModel: vm),
         ),
@@ -252,5 +262,44 @@ void main() {
 
     expect(find.byType(LicensePage), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('English locale translates app navigation and send screen',
+      (WidgetTester tester) async {
+    tester.binding.platformDispatcher.localeTestValue =
+        const Locale('en', 'US');
+    addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+    final vm = AppViewModel();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SendTabView(viewModel: vm),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Send Documents'), findsOneWidget);
+    expect(find.text('Destination Print Options'), findsOneWidget);
+  });
+
+  testWidgets('Unsupported system locale falls back to Portuguese',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es', 'ES'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SendTabView(viewModel: AppViewModel()),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Enviar Documentos'), findsOneWidget);
   });
 }

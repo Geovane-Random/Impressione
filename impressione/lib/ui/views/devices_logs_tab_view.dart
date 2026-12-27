@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/logger_service.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../view_models/app_view_model.dart';
 import '../widgets/compose_card.dart';
 
@@ -37,6 +38,7 @@ class _DevicesLogsTabViewState extends State<DevicesLogsTabView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     return LayoutBuilder(
@@ -52,9 +54,9 @@ class _DevicesLogsTabViewState extends State<DevicesLogsTabView> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      'Auditoria e Logs de Atividade',
-                      style: TextStyle(
+                    Text(
+                      l10n.logsTitle,
+                      style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.5,
@@ -62,7 +64,7 @@ class _DevicesLogsTabViewState extends State<DevicesLogsTabView> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Monitoramento em tempo real do protocolo Impressione e da fila de impressão.',
+                      l10n.logsSubtitle,
                       style: TextStyle(
                         fontSize: 13,
                         color:
@@ -79,20 +81,20 @@ class _DevicesLogsTabViewState extends State<DevicesLogsTabView> {
                                 .join('\n');
                             Clipboard.setData(ClipboardData(text: allLogs));
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content: Text(
-                                      'Logs copiados para a área de transferência!')),
+                              SnackBar(
+                                content: Text(l10n.logsCopied),
+                              ),
                             );
                           },
                           icon: const Icon(Icons.copy_rounded, size: 16),
-                          label: const Text('Copiar'),
+                          label: Text(l10n.copy),
                         ),
                         const SizedBox(width: 8),
                         OutlinedButton.icon(
                           onPressed: () => _logger.clear(),
                           icon: const Icon(Icons.delete_outline_rounded,
                               size: 16),
-                          label: const Text('Limpar'),
+                          label: Text(l10n.clear),
                           style: OutlinedButton.styleFrom(
                               foregroundColor: AppTheme.accentRed),
                         ),
@@ -108,9 +110,9 @@ class _DevicesLogsTabViewState extends State<DevicesLogsTabView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Auditoria e Logs de Atividade',
-                            style: TextStyle(
+                          Text(
+                            l10n.logsTitle,
+                            style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.5,
@@ -118,7 +120,7 @@ class _DevicesLogsTabViewState extends State<DevicesLogsTabView> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Monitoramento em tempo real do protocolo Impressione e da fila de impressão.',
+                            l10n.logsSubtitle,
                             style: TextStyle(
                               fontSize: 13,
                               color: theme.colorScheme.onSurface
@@ -138,20 +140,20 @@ class _DevicesLogsTabViewState extends State<DevicesLogsTabView> {
                                 .join('\n');
                             Clipboard.setData(ClipboardData(text: allLogs));
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content: Text(
-                                      'Logs copiados para a área de transferência!')),
+                              SnackBar(
+                                content: Text(l10n.logsCopied),
+                              ),
                             );
                           },
                           icon: const Icon(Icons.copy_rounded, size: 16),
-                          label: const Text('Copiar'),
+                          label: Text(l10n.copy),
                         ),
                         const SizedBox(width: 8),
                         OutlinedButton.icon(
                           onPressed: () => _logger.clear(),
                           icon: const Icon(Icons.delete_outline_rounded,
                               size: 16),
-                          label: const Text('Limpar'),
+                          label: Text(l10n.clear),
                           style: OutlinedButton.styleFrom(
                               foregroundColor: AppTheme.accentRed),
                         ),
@@ -180,10 +182,10 @@ class _DevicesLogsTabViewState extends State<DevicesLogsTabView> {
                           .addPostFrameCallback((_) => _scrollToBottom());
 
                       if (logs.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Text(
-                            'Aguardando eventos do sistema...',
-                            style: TextStyle(
+                            l10n.waitingForEvents,
+                            style: const TextStyle(
                                 color: Color(0xFF64748B),
                                 fontFamily: 'monospace'),
                           ),

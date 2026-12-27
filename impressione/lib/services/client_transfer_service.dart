@@ -14,6 +14,20 @@ import '../data/models/device_model.dart';
 import '../data/models/print_job_options.dart';
 
 typedef ProgressCallback = void Function(double progress, String status);
+typedef TransferStatusLocalizer = String Function(
+  TransferStatusKey key, {
+  String? fileName,
+  int? percent,
+});
+
+enum TransferStatusKey {
+  starting,
+  awaitingApproval,
+  handshakeFailed,
+  sendingFile,
+  completed,
+  failed,
+}
 
 class ClientTransferService {
   static final ClientTransferService _instance =
@@ -27,6 +41,7 @@ class ClientTransferService {
     required DeviceModel target,
     required List<File> files,
     required DeviceModel self,
+    required TransferStatusLocalizer localizeStatus,
     PrintJobOptions printOptions = const PrintJobOptions(),
     ProgressCallback? onProgress,
   }) async {
@@ -37,7 +52,7 @@ class ClientTransferService {
 
     _logger.log(
         'Iniciando envio de ${files.length} arquivo(s) para "${target.alias}" (${target.baseUrl})...');
-    onProgress?.call(0.0, 'Iniciando transferência...');
+    onProgress?.call(0.0, localizeStatus(TransferStatusKey.starting));
 
     final client = http.Client();
     try {
@@ -84,7 +99,10 @@ class ClientTransferService {
         'print_options': printOptions.toJson(),
       });
 
-      onProgress?.call(0.1, 'Aguardando aprovação de handshake...');
+      onProgress?.call(
+        0.1,
+        localizeStatus(TransferStatusKey.awaitingApproval),
+      );
       final prepareResponse = await client.post(
         prepareUrl,
         headers: {'Content-Type': 'application/json'},
@@ -95,7 +113,10 @@ class ClientTransferService {
         _logger.log(
             'Handshake rejeitado pelo nó remoto: ${prepareResponse.statusCode} - ${prepareResponse.body}',
             isError: true);
-        onProgress?.call(0.0, 'Falha no handshake');
+        onProgress?.call(
+          0.0,
+          localizeStatus(TransferStatusKey.handshakeFailed),
+        );
         return false;
       }
 
@@ -147,7 +168,11 @@ class ClientTransferService {
                   (completedFiles + fileProgress) / totalFiles;
               onProgress?.call(
                 overallProgress,
-                'Enviando $fileName (${(fileProgress * 100).toInt()}%)',
+                localizeStatus(
+                  TransferStatusKey.sendingFile,
+                  fileName: fileName,
+                  percent: (fileProgress * 100).toInt(),
+                ),
               );
               sink.add(data);
             },
@@ -174,7 +199,7 @@ class ClientTransferService {
         _logger.log('✓ "$fileName" enviado com sucesso!');
       }
 
-      onProgress?.call(1.0, 'Transferência concluída!');
+      onProgress?.call(1.0, localizeStatus(TransferStatusKey.completed));
       _logger.log(
           '🎉 Todos os arquivos enviados com sucesso para "${target.alias}"!');
       return true;
@@ -182,7 +207,7 @@ class ClientTransferService {
       _logger.log('Erro durante envio de arquivos: $e', isError: true);
       // ignore: avoid_print
       print(stack);
-      onProgress?.call(0.0, 'Erro na transferência');
+      onProgress?.call(0.0, localizeStatus(TransferStatusKey.failed));
       return false;
     } finally {
       client.close();

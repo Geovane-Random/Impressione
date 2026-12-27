@@ -26,6 +26,7 @@ Ele adota nativamente o **Protocolo LocalSend v2**, permitindo que:
   - Na aba **Enviar**, o remetente define intervalo de páginas, tamanho do papel, orientação e ajuste; essas opções acompanham o envio e são aplicadas no destino. Inclui bobinas térmicas de 58 mm e 80 mm, além de largura personalizada com comprimento calculado pelo conteúdo.
 - **🎨 Interface Responsiva (Compose Samples Style):**
   - Layout adaptativo em Flutter com `NavigationRail` no Desktop e `NavigationBar` no Mobile, tema escuro moderno, bordas tonais sutis e chips de status.
+- **🌐 Idiomas:** Interface em português e inglês, selecionados automaticamente pelo idioma do sistema; outros idiomas usam português como padrão.
 - **🔄 Modo Duplo & Fila de Recebimento:**
   - **Servidor:** Aguarda conexões na rede local, recebe arquivos na aba *Recebidos* e despacha documentos para a impressora selecionada quando a impressão automática está ativa.
   - **Cliente:** Seleciona arquivos locais, consulta impressoras da máquina remota e dispara jobs de impressão com acompanhamento em tempo real.
