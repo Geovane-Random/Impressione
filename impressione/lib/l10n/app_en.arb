@@ -2,7 +2,7 @@
   "@@locale": "en",
   "appTitle": "Impressione - Wireless Print Server",
   "appName": "Impressione",
-  "appVersionShort": "2.0 • Flutter",
+  "appVersionShort": "2.1 • Flutter",
   "online": "Online",
   "offline": "Offline",
   "active": "Active",
@@ -182,7 +182,7 @@
       }
     }
   },
-  "versionDisplay": "Impressione 2.0 (2.0.0+3)",
+  "versionDisplay": "Impressione 2.1 (2.1.0+4)",
   "aboutDescription": "Distributed under the Apache License, Version 2.0.\nNetwork and discovery layer adapted from LocalSend (Apache 2.0) for local network printing.",
   "aboutApp": "About the App",
   "viewLicenses": "View Licenses and Notices",
@@ -190,7 +190,7 @@
   "openPrinterSettingsError": "Could not open printer settings: {error}",
   "printSettingsUnavailable": "Print settings are not available on this Android device.",
   "noPrintersDetected": "No physical printers detected by the operating system.",
-  "applicationVersion": "2.0 (2.0.0+3)",
+  "applicationVersion": "2.1 (2.1.0+4)",
   "applicationLegalese": "Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\nLicensed under the Apache License, Version 2.0.\nNetwork and discovery layer attributed to LocalSend (Apache 2.0) and adapted for local network printing.",
   "licensePageLegalese": "Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\nLicensed under the Apache License, Version 2.0.\nSee LICENSE and NOTICE in the repository root for the complete terms and LocalSend (Apache 2.0) attribution."
 }

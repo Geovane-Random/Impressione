@@ -2,7 +2,7 @@
   "@@locale": "pt",
   "appTitle": "Impressione - Servidor de Impressão sem Fio",
   "appName": "Impressione",
-  "appVersionShort": "2.0 • Flutter",
+  "appVersionShort": "2.1 • Flutter",
   "online": "Online",
   "offline": "Offline",
   "active": "Ativo",
@@ -182,7 +182,7 @@
       }
     }
   },
-  "versionDisplay": "Impressione 2.0 (2.0.0+3)",
+  "versionDisplay": "Impressione 2.1 (2.1.0+4)",
   "aboutDescription": "Distribuído sob a Apache License, Version 2.0.\nCamada de rede e descoberta adaptada do LocalSend (Apache 2.0) para impressão em rede local.",
   "aboutApp": "Sobre o App",
   "viewLicenses": "Ver Licenças e Avisos",
@@ -190,7 +190,7 @@
   "openPrinterSettingsError": "Não foi possível abrir as configurações de impressoras: {error}",
   "printSettingsUnavailable": "Configurações de impressão não disponíveis neste Android.",
   "noPrintersDetected": "Nenhuma impressora física detectada no sistema operacional.",
-  "applicationVersion": "2.0 (2.0.0+3)",
+  "applicationVersion": "2.1 (2.1.0+4)",
   "applicationLegalese": "Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\nLicenciado sob a Apache License, Version 2.0.\nCamada de rede e descoberta atribuída ao LocalSend (Apache 2.0) e adaptada para impressão em rede local.",
   "licensePageLegalese": "Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\nLicenciado sob a Apache License, Version 2.0.\nConsulte LICENSE e NOTICE na raiz do repositório para os termos completos e a atribuição ao LocalSend (Apache 2.0)."
 }

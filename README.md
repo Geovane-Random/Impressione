@@ -1,4 +1,4 @@
-# 🖨️ Impressione 2.0
+# 🖨️ Impressione 2.1
 
 > **Servidor e Cliente de Impressão em Rede Local baseado no Protocolo LocalSend**  
 > *Transforme qualquer impressora USB ou de sistema em uma impressora de rede moderna, segura e com descoberta automática instantânea.*

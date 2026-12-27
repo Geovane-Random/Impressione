@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @appVersionShort.
   ///
   /// In en, this message translates to:
-  /// **'2.0 • Flutter'**
+  /// **'2.1 • Flutter'**
   String get appVersionShort;
 
   /// No description provided for @online.
@@ -1025,7 +1025,7 @@ abstract class AppLocalizations {
   /// No description provided for @versionDisplay.
   ///
   /// In en, this message translates to:
-  /// **'Impressione 2.0 (2.0.0+3)'**
+  /// **'Impressione 2.1 (2.1.0+4)'**
   String get versionDisplay;
 
   /// No description provided for @aboutDescription.
@@ -1073,7 +1073,7 @@ abstract class AppLocalizations {
   /// No description provided for @applicationVersion.
   ///
   /// In en, this message translates to:
-  /// **'2.0 (2.0.0+3)'**
+  /// **'2.1 (2.1.0+4)'**
   String get applicationVersion;
 
   /// No description provided for @applicationLegalese.

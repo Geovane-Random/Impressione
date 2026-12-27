@@ -459,8 +459,8 @@ def main() -> None:
         """[Desktop Entry]
 Name=Impressione
 Comment=Servidor e cliente de impressao em rede local (LocalSend v2)
-Exec=Impressione
-Icon=Impressione
+Exec=impressione %U
+Icon=impressione
 Terminal=false
 Type=Application
 Categories=Utility;Office;Printing;

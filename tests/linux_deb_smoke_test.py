@@ -95,6 +95,8 @@ def verify_package(deb_path: Path) -> None:
             raise ValueError("Entrada Exec do .desktop não corresponde ao executável.")
         if "Icon=impressione" not in desktop_entry:
             raise ValueError("Entrada Icon do .desktop não corresponde ao pacote.")
+        if "StartupWMClass=com.impressione.app" not in desktop_entry:
+            raise ValueError("StartupWMClass do .desktop não corresponde ao ID GTK.")
 
         dependencies = run(["ldd", str(app)])
         if "not found" in dependencies:

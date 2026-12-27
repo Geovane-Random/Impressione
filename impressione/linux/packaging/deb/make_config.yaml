@@ -10,6 +10,7 @@ dependencies:
   - libgtk-3-0
   - libstdc++6
 icon: assets/icons/app_icon_256.png
+startup_wm_class: com.impressione.app
 categories:
   - Utility
   - Office
