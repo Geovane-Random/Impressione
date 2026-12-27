@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Impressione';
 
   @override
-  String get appVersionShort => '1.5 • Flutter';
+  String get appVersionShort => '2.0 • Flutter';
 
   @override
   String get online => 'Online';
@@ -531,7 +531,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get versionDisplay => 'Impressione 1.5 (1.5.0+2)';
+  String get versionDisplay => 'Impressione 2.0 (2.0.0+3)';
 
   @override
   String get aboutDescription =>
@@ -562,7 +562,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No physical printers detected by the operating system.';
 
   @override
-  String get applicationVersion => '1.5 (1.5.0+2)';
+  String get applicationVersion => '2.0 (2.0.0+3)';
 
   @override
   String get applicationLegalese =>

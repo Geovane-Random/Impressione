@@ -1,4 +1,4 @@
-Impressione 1.5
+Impressione 2.0
 Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)
 
 This product includes software and protocol design derived from or compatible
@@ -9,7 +9,7 @@ Network and discovery layer attribution:
 - LocalSend Protocol v2 (UDP multicast discovery, HTTP registration, and
   prepare-upload/upload/cancel handshake) — licensed under the Apache License,
   Version 2.0.
-- Impressione 1.5 adapts this network and discovery flow for local-network
+- Impressione 2.0 adapts this network and discovery flow for local-network
   printing workflows, including isolated ports/multicast channels, printer
   metadata exchange, and manual or automatic print dispatch.
 

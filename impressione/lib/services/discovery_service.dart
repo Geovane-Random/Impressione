@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE).
 // UDP multicast/subnet discovery layer adapted from LocalSend (Apache 2.0)
-// for local-network printing in Impressione 1.5.
+// for local-network printing in Impressione 2.0.
 
 import 'dart:async';
 import 'dart:convert';

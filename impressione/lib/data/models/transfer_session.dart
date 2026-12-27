@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE).
 // Transfer session model adapted from LocalSend v2 protocol (Apache 2.0)
-// for Impressione 1.5.
+// for Impressione 2.0.
 
 import 'print_job_options.dart';
 

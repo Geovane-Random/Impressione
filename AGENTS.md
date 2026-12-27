@@ -6,7 +6,7 @@
 
 ## 📌 1. Visão Geral do Projeto
 
-- **Nome:** Impressione 1.5
+- **Nome:** Impressione 2.0
 - **Licença:** Apache License, Version 2.0 ([`LICENSE`](LICENSE) e [`NOTICE`](NOTICE) na raiz, com atribuição ao LocalSend).
 - **Objetivo:** Servidor e cliente de impressão em rede local compatível com o ecossistema **LocalSend (Protocolo v2)**.
 - **Arquitetura Atual:** Aplicação nativa multiplataforma em **Flutter (Dart)** localizada em [`impressione/`](impressione/), suportada por scripts de automação em [`scripts/`](scripts/) e compilação na raiz do repositório.

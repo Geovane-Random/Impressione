@@ -122,7 +122,7 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             VERSION="${GITHUB_REF_NAME#v}"
           else
-            VERSION="1.5.0"
+            VERSION="2.0.0"
           fi
           mkdir -p dist/dmg_staging
           APP_PATH="$(find impressione/build/macos/Build/Products/Release -maxdepth 1 -name '*.app' -print -quit)"
@@ -168,7 +168,7 @@ jobs:
           if ("${{ github.ref_type }}" -eq "tag") {
             $version = "${{ github.ref_name }}".TrimStart('v')
           } else {
-            $version = "1.5.0"
+            $version = "2.0.0"
           }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           @"
@@ -207,3 +207,25 @@ jobs:
           path: dist/*.exe
           if-no-files-found: error
           retention-days: 7
+
+  release:
+    name: Publicar GitHub Release
+    needs: [android, linux, macos, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.apk
+            artifacts/*.aab
+            artifacts/*.deb
+            artifacts/*.dmg
+            artifacts/*.exe
+          generate_release_notes: true

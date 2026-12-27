@@ -8,7 +8,7 @@ import 'ui/views/home_screen.dart';
 void _registerAppLicenses() {
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(
-      ['Impressione 1.5'],
+      ['Impressione 2.0'],
       'Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\n\n'
       'Licensed under the Apache License, Version 2.0 (the "License");\n'
       'you may not use this file except in compliance with the License.\n'
@@ -26,7 +26,7 @@ void _registerAppLicenses() {
       'adaptados ou compatíveis com o projeto LocalSend '
       '(https://github.com/localsend/localsend), licenciado sob a '
       'Apache License, Version 2.0.\n\n'
-      'O Impressione 1.5 adapta o fluxo de descoberta Multicast UDP e '
+      'O Impressione 2.0 adapta o fluxo de descoberta Multicast UDP e '
       'transferência HTTP v2 para fluxos de impressão em rede local, incluindo '
       'portas/multicast isolados, metadados de impressoras e despacho manual '
       'ou automático de impressão.',

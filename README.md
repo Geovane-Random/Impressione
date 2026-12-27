@@ -1,4 +1,4 @@
-# 🖨️ Impressione 1.5
+# 🖨️ Impressione 2.0
 
 > **Servidor e Cliente de Impressão em Rede Local baseado no Protocolo LocalSend**  
 > *Transforme qualquer impressora USB ou de sistema em uma impressora de rede moderna, segura e com descoberta automática instantânea.*
@@ -125,7 +125,8 @@ python scripts/build.py --clean apk  # Limpa cache de build antes de compilar
 Execute **Actions → Build Impressione → Run workflow** ou envie uma tag `v*`.
 O workflow valida o app e gera `impressione-android` (APK + AAB),
 `impressione-linux` (DEB), `impressione-macos` (DMG) e `impressione-windows`
-(instalador EXE), disponíveis por 7 dias.
+(instalador EXE), disponíveis por 7 dias. Ao enviar uma tag `v*`, os quatro
+pacotes também são anexados à GitHub Release.
 O Android usa a configuração de assinatura atual do projeto (chave debug).
 
 ### 🛠️ Diagnóstico e Utilitários (`bootstrap.py`)
