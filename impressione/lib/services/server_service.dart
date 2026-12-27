@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE).
 // HTTP server compatible with LocalSend Protocol v2 (Apache 2.0), adapted
-// for local-network print job reception and dispatch in Impressione 1.0 LTS.
+// for local-network print job reception and dispatch in Impressione 1.5.
 
 import 'dart:async';
 import 'dart:convert';
@@ -48,6 +48,46 @@ class ServerService {
   List<ReceivedFile> get receivedFiles => List.unmodifiable(_receivedFiles);
   Stream<List<ReceivedFile>> get receivedFilesStream =>
       _receivedController.stream;
+
+  Future<void> acceptIppPrintJob({
+    required String fileName,
+    required Stream<List<int>> document,
+    required int documentSize,
+  }) async {
+    final tempDir = await getUploadDirectory();
+    final timestamp = DateTime.now().microsecondsSinceEpoch;
+    final sanitizedName =
+        p.basename(fileName).replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+    final targetFile =
+        File(p.join(tempDir.path, 'ipp_${timestamp}_$sanitizedName'));
+    final sink = targetFile.openWrite();
+    try {
+      await sink.addStream(document);
+      await sink.flush();
+    } catch (error) {
+      await sink.close();
+      if (await targetFile.exists()) await targetFile.delete();
+      rethrow;
+    }
+    await sink.close();
+
+    final actualSize = await targetFile.length();
+    if (actualSize != documentSize) {
+      await targetFile.delete();
+      throw StateError(
+        'Tamanho do documento IPP divergente: esperado $documentSize, recebido $actualSize.',
+      );
+    }
+
+    final receivedItem = ReceivedFile(
+      id: 'ipp_$timestamp',
+      fileName: sanitizedName,
+      filePath: targetFile.path,
+      size: actualSize,
+      senderAlias: 'Impressão do Windows',
+    );
+    _registerReceivedFile(receivedItem, targetFile);
+  }
 
   void setSelfInfoProvider(DeviceModel Function() provider) {
     _selfInfoProvider = provider;
@@ -341,30 +381,32 @@ class ServerService {
       printOptions: session.printOptions,
     );
 
-    // Se a impressão automática estiver ligada, despacha para a impressora!
-    if (autoPrint) {
-      _logger.log(
-          'Impressão automática ATIVADA. Despachando "$sanitizedName" para impressão imediata...');
-      unawaited(() async {
-        final success = await _printService.printFile(
-          targetFile,
-          printerName: selectedPrinter,
-          direct: directPrint,
-          printOptions: session.printOptions,
-          deleteAfterPrint: deleteAfterPrint,
-        );
-        receivedItem.printed = success;
-        receivedItem.printedOn = selectedPrinter;
-        _receivedController.add(List.unmodifiable(_receivedFiles));
-      }());
-    }
-
-    _receivedFiles.insert(0, receivedItem);
-    _receivedController.add(List.unmodifiable(_receivedFiles));
+    _registerReceivedFile(receivedItem, targetFile);
 
     req.response.headers.contentType = ContentType.json;
     req.response.write(jsonEncode({'status': 'ok'}));
     await req.response.close();
+  }
+
+  void _registerReceivedFile(ReceivedFile item, File file) {
+    _receivedFiles.insert(0, item);
+    _receivedController.add(List.unmodifiable(_receivedFiles));
+    if (autoPrint) unawaited(_dispatchReceivedFile(item, file));
+  }
+
+  Future<void> _dispatchReceivedFile(ReceivedFile item, File file) async {
+    _logger.log(
+        'Impressão automática ATIVADA. Despachando "${item.fileName}" para impressão...');
+    final success = await _printService.printFile(
+      file,
+      printerName: selectedPrinter,
+      direct: directPrint,
+      printOptions: item.printOptions,
+      deleteAfterPrint: deleteAfterPrint,
+    );
+    item.printed = success;
+    item.printedOn = success ? selectedPrinter : null;
+    _receivedController.add(List.unmodifiable(_receivedFiles));
   }
 
   Future<void> _handleCancel(HttpRequest req) async {

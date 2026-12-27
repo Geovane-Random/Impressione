@@ -23,15 +23,31 @@ class _SendTabViewState extends State<SendTabView> {
   bool _isDraggingFiles = false;
   final TextEditingController _pagesController =
       TextEditingController(text: 'all');
+  final TextEditingController _customPaperWidthController =
+      TextEditingController(text: '80');
   String _paperSize = 'original';
   String _orientation = 'auto';
   String _scaling = 'fit';
 
   AppViewModel get viewModel => widget.viewModel;
+  bool get _usesThermalPaper =>
+      _paperSize == 'thermal_58mm' ||
+      _paperSize == 'thermal_80mm' ||
+      _paperSize == 'custom_thermal';
+  double? get _customPaperWidthMm =>
+      double.tryParse(_customPaperWidthController.text.replaceAll(',', '.'));
+  bool get _customPaperWidthIsValid {
+    final width = _customPaperWidthMm;
+    return width != null &&
+        width.isFinite &&
+        width >= PrintJobOptions.minCustomPaperWidthMm &&
+        width <= PrintJobOptions.maxCustomPaperWidthMm;
+  }
 
   @override
   void dispose() {
     _pagesController.dispose();
+    _customPaperWidthController.dispose();
     super.dispose();
   }
 
@@ -162,7 +178,9 @@ class _SendTabViewState extends State<SendTabView> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Defina as páginas, o papel e o layout. O destino aplica estas opções ao imprimir; páginas se aplica a PDFs.',
+            _usesThermalPaper
+                ? 'A altura do rolo é calculada pelo conteúdo. A largura da bobina térmica é fixa; a orientação não se aplica.'
+                : 'Defina as páginas, o papel e o layout. O destino aplica estas opções ao imprimir; páginas se aplica a PDFs.',
             style: TextStyle(
               fontSize: 12,
               color: Theme.of(context)
@@ -212,12 +230,49 @@ class _SendTabViewState extends State<SendTabView> {
                         value: 'legal',
                         child: Text('Ofício (Legal)',
                             overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(
+                        value: 'thermal_58mm',
+                        child: Text('Térmico 58 mm',
+                            overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(
+                        value: 'thermal_80mm',
+                        child: Text('Térmico 80 mm',
+                            overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(
+                        value: 'custom_thermal',
+                        child: Text('Térmico personalizado',
+                            overflow: TextOverflow.ellipsis)),
                   ],
                   onChanged: (value) {
-                    if (value != null) setState(() => _paperSize = value);
+                    if (value != null) {
+                      setState(() {
+                        _paperSize = value;
+                        if (_usesThermalPaper) _orientation = 'auto';
+                      });
+                    }
                   },
                 ),
               ),
+              if (_paperSize == 'custom_thermal')
+                SizedBox(
+                  width: isNarrow ? double.infinity : 170,
+                  child: TextField(
+                    controller: _customPaperWidthController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: 'Largura do rolo (mm)',
+                      helperText:
+                          '${PrintJobOptions.minCustomPaperWidthMm.toInt()}–'
+                          '${PrintJobOptions.maxCustomPaperWidthMm.toInt()} mm',
+                      errorText: _customPaperWidthIsValid
+                          ? null
+                          : 'Informe uma largura válida.',
+                      prefixIcon: const Icon(Icons.straighten_rounded),
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
               SizedBox(
                 width: isNarrow ? double.infinity : 170,
                 child: DropdownButtonFormField<String>(
@@ -241,9 +296,13 @@ class _SendTabViewState extends State<SendTabView> {
                         child:
                             Text('Paisagem', overflow: TextOverflow.ellipsis)),
                   ],
-                  onChanged: (value) {
-                    if (value != null) setState(() => _orientation = value);
-                  },
+                  onChanged: _usesThermalPaper
+                      ? null
+                      : (value) {
+                          if (value != null) {
+                            setState(() => _orientation = value);
+                          }
+                        },
                 ),
               ),
               SizedBox(
@@ -562,7 +621,8 @@ class _SendTabViewState extends State<SendTabView> {
     final status = viewModel.transferStatus;
     final canSend = viewModel.selectedDevice != null &&
         viewModel.selectedFiles.isNotEmpty &&
-        !isSending;
+        !isSending &&
+        (_paperSize != 'custom_thermal' || _customPaperWidthIsValid);
 
     return ComposeCard(
       child: Column(
@@ -609,6 +669,7 @@ class _SendTabViewState extends State<SendTabView> {
                       printOptions: PrintJobOptions(
                         pages: _pagesController.text,
                         paperSize: _paperSize,
+                        customPaperWidthMm: _customPaperWidthMm ?? double.nan,
                         orientation: _orientation,
                         scaling: _scaling,
                       ),

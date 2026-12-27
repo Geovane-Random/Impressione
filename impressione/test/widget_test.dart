@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/pdf.dart';
 import 'package:impressione/data/models/device_model.dart';
 import 'package:impressione/core/constants/network_constants.dart';
 import 'package:impressione/services/print_service.dart';
@@ -67,6 +68,20 @@ void main() {
     expect(find.text('Enviar para Impressione - Caixa'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    final paperSelector = find.byType(DropdownButtonFormField<String>).first;
+    await tester.ensureVisible(paperSelector);
+    await tester.tap(paperSelector);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Térmico 58 mm'), findsOneWidget);
+    expect(find.text('Térmico 80 mm'), findsOneWidget);
+
+    await tester.tap(find.text('Térmico personalizado'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Largura do rolo (mm)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -109,6 +124,7 @@ void main() {
       deleteAfterPrint: true,
       serverEnabled: false,
       launchAtStartup: true,
+      windowsPrinterEnabled: true,
     );
 
     await service.save(toSave);
@@ -123,6 +139,7 @@ void main() {
     expect(loaded.deleteAfterPrint, true);
     expect(loaded.serverEnabled, false);
     expect(loaded.launchAtStartup, true);
+    expect(loaded.windowsPrinterEnabled, true);
   });
 
   test('image page orientation follows its dimensions', () {
@@ -160,6 +177,50 @@ void main() {
     );
     expect(
       () => const PrintJobOptions(pages: '4-2').selectedPageIndexes(),
+      throwsFormatException,
+    );
+  });
+
+  test('thermal paper formats preserve roll width and scale roll length', () {
+    const sourceOptions = PrintJobOptions(paperSize: 'thermal_58mm');
+    final portrait = sourceOptions.pageFormat(
+      sourceWidth: 400,
+      sourceHeight: 800,
+    );
+    final landscape = sourceOptions.pageFormat(
+      sourceWidth: 1600,
+      sourceHeight: 900,
+    );
+
+    expect(portrait.width, closeTo(58 * PdfPageFormat.mm, 0.01));
+    expect(portrait.height, closeTo(portrait.width * 2, 0.01));
+    expect(landscape.width, closeTo(58 * PdfPageFormat.mm, 0.01));
+    expect(landscape.height, lessThan(landscape.width));
+
+    const customOptions = PrintJobOptions(
+      paperSize: 'custom_thermal',
+      customPaperWidthMm: 72,
+    );
+    final custom = customOptions.pageFormat(
+      sourceWidth: 100,
+      sourceHeight: 200,
+    );
+    expect(custom.width, closeTo(72 * PdfPageFormat.mm, 0.01));
+    expect(
+      PrintJobOptions.fromJson(customOptions.toJson()).customPaperWidthMm,
+      72,
+    );
+    final customImage = PrintService.pageFormatForImageDimensions(
+      100,
+      200,
+      options: customOptions,
+    );
+    expect(customImage.width, closeTo(72 * PdfPageFormat.mm, 0.01));
+    expect(
+      () => const PrintJobOptions(
+        paperSize: 'custom_thermal',
+        customPaperWidthMm: 10,
+      ).pageFormat(sourceWidth: 100, sourceHeight: 200),
       throwsFormatException,
     );
   });

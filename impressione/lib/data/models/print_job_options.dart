@@ -1,14 +1,19 @@
 import 'package:pdf/pdf.dart';
 
 class PrintJobOptions {
+  static const double minCustomPaperWidthMm = 20;
+  static const double maxCustomPaperWidthMm = 200;
+
   final String pages;
   final String paperSize;
+  final double customPaperWidthMm;
   final String orientation;
   final String scaling;
 
   const PrintJobOptions({
     this.pages = 'all',
     this.paperSize = 'original',
+    this.customPaperWidthMm = 80,
     this.orientation = 'auto',
     this.scaling = 'fit',
   });
@@ -24,8 +29,12 @@ class PrintJobOptions {
             'a4',
             'letter',
             'legal',
+            'thermal_58mm',
+            'thermal_80mm',
+            'custom_thermal',
           },
           'original'),
+      customPaperWidthMm: _customWidthFromJson(json['customPaperWidthMm']),
       orientation: _oneOf(
           json['orientation'], const {'auto', 'portrait', 'landscape'}, 'auto'),
       scaling: _oneOf(json['scaling'], const {'fit', 'fill'}, 'fit'),
@@ -35,6 +44,7 @@ class PrintJobOptions {
   Map<String, dynamic> toJson() => {
         'pages': pages,
         'paperSize': paperSize,
+        'customPaperWidthMm': customPaperWidthMm,
         'orientation': orientation,
         'scaling': scaling,
       };
@@ -80,6 +90,33 @@ class PrintJobOptions {
     required double sourceWidth,
     required double sourceHeight,
   }) {
+    final rollWidthMm = switch (paperSize) {
+      'thermal_58mm' => 58.0,
+      'thermal_80mm' => 80.0,
+      'custom_thermal' => customPaperWidthMm,
+      _ => null,
+    };
+    if (rollWidthMm != null) {
+      if (!rollWidthMm.isFinite ||
+          rollWidthMm < minCustomPaperWidthMm ||
+          rollWidthMm > maxCustomPaperWidthMm) {
+        throw const FormatException(
+          'A largura do rolo deve estar entre 20 e 200 mm.',
+        );
+      }
+      if (!sourceWidth.isFinite ||
+          !sourceHeight.isFinite ||
+          sourceWidth <= 0 ||
+          sourceHeight <= 0) {
+        throw const FormatException(
+          'As dimensões do documento precisam ser maiores que zero.',
+        );
+      }
+      final width = rollWidthMm * PdfPageFormat.mm;
+      final height = width * sourceHeight / sourceWidth;
+      return PdfPageFormat(width, height);
+    }
+
     final paper = switch (paperSize) {
       'a4' => PdfPageFormat.a4,
       'letter' => PdfPageFormat.letter,
@@ -93,4 +130,15 @@ class PrintJobOptions {
 
   static String _oneOf(Object? value, Set<String> valid, String fallback) =>
       value is String && valid.contains(value) ? value : fallback;
+
+  static double _customWidthFromJson(Object? value) {
+    final width = value is num ? value.toDouble() : double.tryParse('$value');
+    if (width == null ||
+        !width.isFinite ||
+        width < minCustomPaperWidthMm ||
+        width > maxCustomPaperWidthMm) {
+      return 80;
+    }
+    return width;
+  }
 }

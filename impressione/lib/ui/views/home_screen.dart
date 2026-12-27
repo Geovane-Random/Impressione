@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                     ),
                                   ),
                                   Text(
-                                    '1.0 LTS • Flutter',
+                                    '1.5 • Flutter',
                                     style: TextStyle(
                                       fontSize: 11,
                                       color: Color(0xFF64748B),

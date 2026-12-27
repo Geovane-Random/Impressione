@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Licensed under the Apache License, Version 2.0 (see LICENSE and NOTICE).
 // Device metadata model adapted from LocalSend (Apache 2.0) with printing fields
-// for Impressione 1.0 LTS.
+// for Impressione 1.5.
 
 import '../../core/constants/network_constants.dart';
 

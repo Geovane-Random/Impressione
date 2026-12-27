@@ -9,6 +9,7 @@ import 'package:printing/printing.dart';
 
 import '../core/utils/logger_service.dart';
 import '../data/models/print_job_options.dart';
+import 'ipp_server_service.dart';
 
 class PrintService {
   static const double _pdfRasterDpi = 216;
@@ -29,6 +30,7 @@ class PrintService {
         options.paperSize == 'original' ? 'a4' : options.paperSize;
     return PrintJobOptions(
       paperSize: paperSize,
+      customPaperWidthMm: options.customPaperWidthMm,
       orientation: options.orientation,
       scaling: options.scaling,
     ).pageFormat(
@@ -45,7 +47,7 @@ class PrintService {
     }
 
     try {
-      final printers = await Printing.listPrinters();
+      final printers = await _listSelectablePrinters();
       _logger.log('Detectadas ${printers.length} impressoras no sistema.');
       return printers;
     } catch (e) {
@@ -152,7 +154,7 @@ class PrintService {
 
       late final bool success;
       if (direct && !Platform.isAndroid) {
-        final printers = await Printing.listPrinters();
+        final printers = await _listSelectablePrinters();
         Printer? targetPrinter;
         if (printerName != null && printerName.isNotEmpty) {
           targetPrinter = printers.cast<Printer?>().firstWhere(
@@ -304,6 +306,13 @@ class PrintService {
           'Não foi possível detectar a orientação do PDF; preservando o arquivo original: $error');
       return PdfPageFormat.a4;
     }
+  }
+
+  Future<List<Printer>> _listSelectablePrinters() async {
+    final printers = await Printing.listPrinters();
+    return printers
+        .where((printer) => printer.name != IppServerService.printerName)
+        .toList();
   }
 
   Future<Uint8List> _convertTextToPdf(File textFile) async {

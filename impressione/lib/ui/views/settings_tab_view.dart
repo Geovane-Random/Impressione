@@ -365,6 +365,33 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                 ),
               ),
             ),
+          if (vm.supportsWindowsPrinter)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Disponibilizar como impressora no Windows',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text(
+                'Registra uma fila IPP do Impressione. O Windows pode pedir confirmação administrativa; '
+                'o app precisa estar aberto ou iniciar com o Windows.',
+              ),
+              value: vm.windowsPrinterEnabled,
+              onChanged: (value) async {
+                try {
+                  await vm.setWindowsPrinterEnabled(value);
+                } catch (error) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Não foi possível atualizar a fila do Windows: $error',
+                      ),
+                    ),
+                  );
+                }
+              },
+            ),
           const SizedBox(height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -522,7 +549,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Impressione 1.0 LTS (1.0.0+1)',
+            'Impressione 1.5 (1.5.0+2)',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
@@ -545,7 +572,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   showAboutDialog(
                     context: context,
                     applicationName: 'Impressione',
-                    applicationVersion: '1.0 LTS (1.0.0+1)',
+                    applicationVersion: '1.5 (1.5.0+2)',
                     applicationIcon: ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: Image.asset(
@@ -570,7 +597,7 @@ class _SettingsTabViewState extends State<SettingsTabView> {
                   showLicensePage(
                     context: context,
                     applicationName: 'Impressione',
-                    applicationVersion: '1.0 LTS (1.0.0+1)',
+                    applicationVersion: '1.5 (1.5.0+2)',
                     applicationLegalese:
                         'Copyright 2026 Geovane-Random (https://github.com/Geovane-Random)\n'
                         'Licenciado sob Apache License, Version 2.0.\n'

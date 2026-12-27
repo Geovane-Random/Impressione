@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Script de Instalação e Configuração Automatizada do Flutter SDK - Impressione 1.0 LTS.
+    Script de Instalação e Configuração Automatizada do Flutter SDK - Impressione 1.5.
 .DESCRIPTION
     Baixa o Flutter SDK oficial (canal stable) da Google, configura permanentemente o PATH de usuário,
     habilita o suporte ao Windows Desktop e executa diagnósticos do ambiente.
@@ -82,7 +82,7 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Clear-Host
 Write-Host "=================================================================" -ForegroundColor Cyan
 Write-Host "       INSTALADOR AUTOMATIZADO DO FLUTTER SDK (WINDOWS)          " -ForegroundColor Cyan
-Write-Host "               Impressione 1.0 LTS / LocalSend                   " -ForegroundColor DarkCyan
+Write-Host "               Impressione 1.5 / LocalSend                       " -ForegroundColor DarkCyan
 Write-Host "=================================================================" -ForegroundColor Cyan
 
 # 1. Verificar se o Flutter já está presente no PATH ou sistema

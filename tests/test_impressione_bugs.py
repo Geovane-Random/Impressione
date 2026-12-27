@@ -1,5 +1,5 @@
 """
-Testes automatizados para os bugs corrigidos no Impressione 1.0 LTS.
+Testes automatizados para os bugs corrigidos no Impressione 1.5.
 Executa via: python tests/test_impressione_bugs.py
 
 Cobertura:

@@ -16,10 +16,12 @@ import '../../data/models/received_file.dart';
 import '../../data/models/print_job_options.dart';
 import '../../services/client_transfer_service.dart';
 import '../../services/discovery_service.dart';
+import '../../services/ipp_server_service.dart';
 import '../../services/print_service.dart';
 import '../../services/server_service.dart';
 import '../../services/settings_service.dart';
 import '../../services/startup_service.dart';
+import '../../services/windows_printer_registration_service.dart';
 
 class AppViewModel extends ChangeNotifier {
   final LoggerService _logger = LoggerService();
@@ -29,6 +31,9 @@ class AppViewModel extends ChangeNotifier {
   final ClientTransferService _clientService = ClientTransferService();
   final SettingsService _settingsService;
   final StartupService _startupService = StartupService();
+  final IppServerService _ippServerService = IppServerService();
+  final WindowsPrinterRegistrationService _windowsPrinterService =
+      WindowsPrinterRegistrationService();
 
   AppViewModel({SettingsService? settingsService})
       : _settingsService = settingsService ?? SettingsService();
@@ -44,6 +49,7 @@ class AppViewModel extends ChangeNotifier {
   bool _isServerRunning = false;
   bool _serverEnabled = true;
   bool _launchAtStartup = false;
+  bool _windowsPrinterEnabled = false;
   int _serverPort = NetworkConstants.impressionePort;
   bool _isolateFromLocalSend = true;
 
@@ -71,6 +77,9 @@ class AppViewModel extends ChangeNotifier {
   bool get serverEnabled => _serverEnabled;
   bool get launchAtStartup => _launchAtStartup;
   bool get supportsLaunchAtStartup => StartupService.isSupported;
+  bool get windowsPrinterEnabled => _windowsPrinterEnabled;
+  bool get supportsWindowsPrinter =>
+      WindowsPrinterRegistrationService.isSupported;
   int get serverPort => _serverPort;
   bool get isolateFromLocalSend => _isolateFromLocalSend;
   List<Printer> get printers => _printers;
@@ -90,7 +99,18 @@ class AppViewModel extends ChangeNotifier {
 
   Future<void> init() async {
     await _loadSavedSettings();
+    _applyPrintSettingsToServer();
     await _detectLocalIp();
+    if (_windowsPrinterEnabled) {
+      try {
+        await _startIppPrinterServer();
+      } catch (error) {
+        _logger.log(
+          'Não foi possível iniciar a fila IPP do Windows: $error',
+          isError: true,
+        );
+      }
+    }
     await _listenForIncomingShares();
 
     _serverService.setSelfInfoProvider(getSelfDeviceModel);
@@ -119,7 +139,6 @@ class AppViewModel extends ChangeNotifier {
       notifyListeners();
     });
 
-    // Ouvir novos arquivos recebidos
     _receivedSub = _serverService.receivedFilesStream.listen((files) {
       _receivedFiles = files;
       notifyListeners();
@@ -225,6 +244,8 @@ class AppViewModel extends ChangeNotifier {
     _deleteAfterPrint = saved.deleteAfterPrint;
     _serverEnabled = saved.serverEnabled;
     _launchAtStartup = saved.launchAtStartup && supportsLaunchAtStartup;
+    _windowsPrinterEnabled =
+        saved.windowsPrinterEnabled && supportsWindowsPrinter;
     if (_launchAtStartup) {
       try {
         await _startupService.setEnabled(true);
@@ -251,6 +272,9 @@ class AppViewModel extends ChangeNotifier {
     if (saved.launchAtStartup && !_launchAtStartup) {
       await _persistSettings();
     }
+    if (saved.windowsPrinterEnabled && !_windowsPrinterEnabled) {
+      await _persistSettings();
+    }
   }
 
   Future<void> _persistSettings() {
@@ -265,7 +289,55 @@ class AppViewModel extends ChangeNotifier {
         deleteAfterPrint: _deleteAfterPrint,
         serverEnabled: _serverEnabled,
         launchAtStartup: _launchAtStartup,
+        windowsPrinterEnabled: _windowsPrinterEnabled,
       ),
+    );
+  }
+
+  Future<void> setWindowsPrinterEnabled(bool enabled) async {
+    if (!supportsWindowsPrinter || _windowsPrinterEnabled == enabled) return;
+
+    try {
+      if (enabled) {
+        await _startIppPrinterServer();
+        try {
+          await _windowsPrinterService.setEnabled(true);
+        } catch (_) {
+          await _ippServerService.stop();
+          rethrow;
+        }
+      } else {
+        await _windowsPrinterService.setEnabled(false);
+        await _ippServerService.stop();
+      }
+
+      _windowsPrinterEnabled = enabled;
+      await _persistSettings();
+      notifyListeners();
+      _logger.log(
+          'Fila de impressão do Windows ${enabled ? "ativada" : "removida"}.');
+    } catch (error) {
+      _logger.log(
+        'Erro ao ${enabled ? "ativar" : "remover"} a fila de impressão do Windows: $error',
+        isError: true,
+      );
+      rethrow;
+    }
+  }
+
+  Future<void> _startIppPrinterServer() {
+    return _ippServerService.start(_handleIppPrintJob);
+  }
+
+  Future<void> _handleIppPrintJob(
+    String jobName,
+    Stream<List<int>> document,
+    int documentSize,
+  ) {
+    return _serverService.acceptIppPrintJob(
+      fileName: jobName,
+      document: document,
+      documentSize: documentSize,
     );
   }
 
@@ -413,15 +485,19 @@ class AppViewModel extends ChangeNotifier {
   }
 
   Future<void> startServer() async {
-    _serverService.autoPrint = _autoPrint;
-    _serverService.directPrint = _directPrint;
-    _serverService.deleteAfterPrint = _deleteAfterPrint;
-    _serverService.selectedPrinter = _selectedPrinter;
+    _applyPrintSettingsToServer();
 
     final ok = await _serverService.start();
     _isServerRunning = ok;
     _serverPort = _serverService.port;
     notifyListeners();
+  }
+
+  void _applyPrintSettingsToServer() {
+    _serverService.autoPrint = _autoPrint;
+    _serverService.directPrint = _directPrint;
+    _serverService.deleteAfterPrint = _deleteAfterPrint;
+    _serverService.selectedPrinter = _selectedPrinter;
   }
 
   Future<void> stopServer() async {
@@ -660,6 +736,7 @@ class AppViewModel extends ChangeNotifier {
     _shareIntentSub?.cancel();
     _discoveryService.dispose();
     _serverService.stop();
+    _ippServerService.stop();
     super.dispose();
   }
 }

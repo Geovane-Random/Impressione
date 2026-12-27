@@ -47,7 +47,8 @@ class ReceiveTabView extends StatelessWidget {
                           'Gerencie arquivos recebidos na rede e a impressora de destino.',
                           style: TextStyle(
                             fontSize: 13,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.6),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -55,7 +56,8 @@ class ReceiveTabView extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: OutlinedButton.icon(
                             onPressed: viewModel.openReceivedFolder,
-                            icon: const Icon(Icons.folder_open_rounded, size: 18),
+                            icon:
+                                const Icon(Icons.folder_open_rounded, size: 18),
                             label: const Text('Abrir Pasta de Recebidos'),
                           ),
                         ),
@@ -82,7 +84,8 @@ class ReceiveTabView extends StatelessWidget {
                                 'Gerencie arquivos recebidos na rede e a impressora de destino.',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.6),
                                 ),
                               ),
                             ],
@@ -143,8 +146,11 @@ class ReceiveTabView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      isRunning ? Icons.sensors_rounded : Icons.sensors_off_rounded,
-                      color: isRunning ? AppTheme.accentGreen : AppTheme.accentRed,
+                      isRunning
+                          ? Icons.sensors_rounded
+                          : Icons.sensors_off_rounded,
+                      color:
+                          isRunning ? AppTheme.accentGreen : AppTheme.accentRed,
                       size: 24,
                     ),
                   ),
@@ -153,8 +159,11 @@ class ReceiveTabView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isRunning ? 'Servidor de Recebimento ATIVO' : 'Servidor de Recebimento PARADO',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                        isRunning
+                            ? 'Servidor de Recebimento ATIVO'
+                            : 'Servidor de Recebimento PARADO',
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -175,8 +184,12 @@ class ReceiveTabView extends StatelessWidget {
                 children: [
                   StatusChip(
                     label: isIsolated ? 'Isolado do LocalSend' : 'Modo Híbrido',
-                    color: isIsolated ? AppTheme.primaryColor : AppTheme.accentAmber,
-                    icon: isIsolated ? Icons.security_rounded : Icons.public_rounded,
+                    color: isIsolated
+                        ? AppTheme.primaryColor
+                        : AppTheme.accentAmber,
+                    icon: isIsolated
+                        ? Icons.security_rounded
+                        : Icons.public_rounded,
                   ),
                   Switch(
                     value: viewModel.serverEnabled,
@@ -209,7 +222,8 @@ class ReceiveTabView extends StatelessWidget {
                     Flexible(
                       child: Text(
                         'Impressora de Destino',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -227,11 +241,14 @@ class ReceiveTabView extends StatelessWidget {
           if (printers.isEmpty)
             const Text(
               'Nenhuma impressora encontrada no sistema operacional.',
-              style: TextStyle(color: AppTheme.accentAmber, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                  color: AppTheme.accentAmber, fontWeight: FontWeight.w600),
             )
           else ...[
             DropdownButtonFormField<String>(
-              initialValue: viewModel.selectedPrinter.isNotEmpty ? viewModel.selectedPrinter : null,
+              initialValue: viewModel.selectedPrinter.isNotEmpty
+                  ? viewModel.selectedPrinter
+                  : null,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.local_printshop_outlined),
                 labelText: 'Impressora Selecionada',
@@ -253,8 +270,10 @@ class ReceiveTabView extends StatelessWidget {
           const SizedBox(height: 14),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Impressão Automática ao Receber', style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: const Text('Imprime na impressora selecionada assim que o documento chegar.'),
+            title: const Text('Impressão Automática ao Receber',
+                style: TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: const Text(
+                'Imprime na impressora selecionada assim que o documento chegar.'),
             value: viewModel.autoPrint,
             onChanged: (val) => viewModel.setAutoPrint(val),
           ),
@@ -263,7 +282,8 @@ class ReceiveTabView extends StatelessWidget {
     );
   }
 
-  Widget _buildReceivedFilesList(BuildContext context, List<ReceivedFile> receivedFiles) {
+  Widget _buildReceivedFilesList(
+      BuildContext context, List<ReceivedFile> receivedFiles) {
     final theme = Theme.of(context);
 
     return Column(
@@ -302,7 +322,8 @@ class ReceiveTabView extends StatelessWidget {
                       'Quando outro nó Impressione enviar um arquivo, ele aparecerá aqui automaticamente.',
                       style: TextStyle(
                         fontSize: 12,
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -320,7 +341,8 @@ class ReceiveTabView extends StatelessWidget {
             itemBuilder: (context, index) {
               final item = receivedFiles[index];
               final sizeKb = (item.size / 1024).toStringAsFixed(1);
-              final timeFormatted = DateFormat('HH:mm:ss').format(item.receivedAt);
+              final timeFormatted =
+                  DateFormat('HH:mm:ss').format(item.receivedAt);
 
               return LayoutBuilder(
                 builder: (context, constraints) {
@@ -337,8 +359,12 @@ class ReceiveTabView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
-                          item.printed ? Icons.check_circle_outline_rounded : Icons.description_rounded,
-                          color: item.printed ? AppTheme.accentGreen : AppTheme.secondaryColor,
+                          item.printed
+                              ? Icons.check_circle_outline_rounded
+                              : Icons.description_rounded,
+                          color: item.printed
+                              ? AppTheme.accentGreen
+                              : AppTheme.secondaryColor,
                           size: 24,
                         ),
                       ),
@@ -349,7 +375,8 @@ class ReceiveTabView extends StatelessWidget {
                           children: [
                             Text(
                               item.fileName,
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w700, fontSize: 14),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -358,7 +385,8 @@ class ReceiveTabView extends StatelessWidget {
                               '$sizeKb KB • $timeFormatted • De: ${item.senderAlias}',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.6),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -377,7 +405,8 @@ class ReceiveTabView extends StatelessWidget {
                     children: [
                       if (item.printed)
                         StatusChip(
-                          label: 'Impresso em ${item.printedOn ?? viewModel.selectedPrinter}',
+                          label:
+                              'Impresso em ${item.printedOn ?? viewModel.selectedPrinter}',
                           color: AppTheme.accentGreen,
                           icon: Icons.print_rounded,
                         )
@@ -391,14 +420,17 @@ class ReceiveTabView extends StatelessWidget {
                         children: [
                           IconButton(
                             tooltip: 'Abrir Arquivo',
-                            icon: const Icon(Icons.visibility_rounded, size: 20),
+                            icon:
+                                const Icon(Icons.visibility_rounded, size: 20),
                             onPressed: () => viewModel.openFile(item.filePath),
                           ),
                           const SizedBox(width: 4),
                           ElevatedButton.icon(
-                            onPressed: () => _showPrintConfirmDialog(context, item),
+                            onPressed: () =>
+                                _showPrintConfirmDialog(context, item),
                             icon: const Icon(Icons.print_rounded, size: 16),
-                            label: Text(item.printed ? 'Reimprimir' : 'Imprimir'),
+                            label:
+                                Text(item.printed ? 'Reimprimir' : 'Imprimir'),
                           ),
                         ],
                       ),
@@ -460,7 +492,9 @@ class ReceiveTabView extends StatelessWidget {
                 const Text('Escolha a impressora:'),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  initialValue: selectedDialogPrinter.isNotEmpty ? selectedDialogPrinter : null,
+                  initialValue: selectedDialogPrinter.isNotEmpty
+                      ? selectedDialogPrinter
+                      : null,
                   items: viewModel.printers.map((p) {
                     return DropdownMenuItem(
                       value: p.name,
@@ -483,7 +517,8 @@ class ReceiveTabView extends StatelessWidget {
               ElevatedButton.icon(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  viewModel.printReceivedFile(item, targetPrinter: selectedDialogPrinter);
+                  viewModel.printReceivedFile(item,
+                      targetPrinter: selectedDialogPrinter);
                 },
                 icon: const Icon(Icons.print_rounded, size: 16),
                 label: const Text('Despachar'),

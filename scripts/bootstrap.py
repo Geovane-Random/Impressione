@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Bootstrap e Automação do Ambiente Flutter para o Impressione 1.0 LTS.
+Bootstrap e Automação do Ambiente Flutter para o Impressione 1.5.
 Compatível com Windows, Linux e macOS.
 """
 

@@ -1,4 +1,4 @@
-# 🖨️ Impressione 1.0 LTS
+# 🖨️ Impressione 1.5
 
 > **Servidor e Cliente de Impressão em Rede Local baseado no Protocolo LocalSend**  
 > *Transforme qualquer impressora USB ou de sistema em uma impressora de rede moderna, segura e com descoberta automática instantânea.*
@@ -23,7 +23,7 @@ Ele adota nativamente o **Protocolo LocalSend v2**, permitindo que:
 - **🖨️ Impressão Física Multiplataforma:**
   - Motor de impressão nativo usando o pacote oficial `printing` (compatível com Windows Spooler, Linux/macOS CUPS, Android e iOS), com suporte a PDFs, imagens e textos.
   - Detecta a orientação de PDFs e imagens, respeitando paisagem/retrato; a opção **Impressão Direta** pode ser desativada para abrir a pré-visualização e as opções da impressora.
-  - Na aba **Enviar**, o remetente define intervalo de páginas, tamanho do papel, orientação e ajuste; essas opções acompanham o envio e são aplicadas no destino.
+  - Na aba **Enviar**, o remetente define intervalo de páginas, tamanho do papel, orientação e ajuste; essas opções acompanham o envio e são aplicadas no destino. Inclui bobinas térmicas de 58 mm e 80 mm, além de largura personalizada com comprimento calculado pelo conteúdo.
 - **🎨 Interface Responsiva (Compose Samples Style):**
   - Layout adaptativo em Flutter com `NavigationRail` no Desktop e `NavigationBar` no Mobile, tema escuro moderno, bordas tonais sutis e chips de status.
 - **🔄 Modo Duplo & Fila de Recebimento:**
@@ -33,6 +33,7 @@ Ele adota nativamente o **Protocolo LocalSend v2**, permitindo que:
 - **🚀 Inicialização do sistema:** Opção para abrir o Impressione ao iniciar a sessão do Windows, Linux ou macOS.
 - **📤 Compartilhamento no Android:** Receba documentos de outros aplicativos pelo menu **Compartilhar com**; os arquivos aparecem na lista da aba **Enviar** para escolher o destino na rede.
 - **🖨️ Serviços de impressão:** A seleção é feita pelo sistema no Android; no Windows, Linux e macOS, as configurações nativas de impressoras podem ser abertas pela aba Configurações.
+- **Impressão a partir de outros aplicativos (Windows):** A fila IPP local aceita trabalhos PDF e pode ser registrada no cartão da impressora. Os trabalhos recebidos seguem as configurações de impressão automática e impressora padrão do Impressione; o app precisa estar aberto para recebê-los.
 
 ---
 
